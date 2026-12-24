@@ -45,6 +45,19 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const btnStart = document.getElementById("btn-start");
+  const btnLvlEasy = document.getElementById("btn-lvl-easy");
+  const btnLvlMedium = document.getElementById("btn-lvl-medium");
+  const btnLvlHard = document.getElementById("btn-lvl-hard");
+
+  function refreshLevelButtons() {
+    const med = localStorage.getItem("cinderforge_medium_unlocked") === "1";
+    const hard = localStorage.getItem("cinderforge_hard_unlocked") === "1";
+    btnLvlMedium.disabled = !med;
+    btnLvlMedium.textContent = med ? "Medium" : "🔒 Medium";
+    btnLvlHard.disabled = !hard;
+    btnLvlHard.textContent = hard ? "Hard" : "🔒 Hard";
+  }
+  refreshLevelButtons();
   const btnInstructions = document.getElementById("btn-instructions");
   const btnSettings = document.getElementById("btn-settings");
   const btnExit = document.getElementById("btn-exit");
@@ -76,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (state === "playing") {
         showOverlay(null);
       } else {
+        if (state === "menu") refreshLevelButtons();
         showOverlay(state);
       }
       btnPause.textContent = state === "paused" ? "▶" : "⏸";
@@ -106,7 +120,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Buttons
-  btnStart.addEventListener("click", () => game.start());
+  btnStart.addEventListener("click", () => game.start(0));
+  btnLvlEasy.addEventListener("click", () => game.start(0));
+  btnLvlMedium.addEventListener("click", () => game.start(1));
+  btnLvlHard.addEventListener("click", () => game.start(2));
   btnInstructions.addEventListener("click", () => showOverlay("instructions"));
   btnSettings.addEventListener("click", () => showOverlay("settings"));
   btnExit.addEventListener("click", () => showOverlay("exit"));

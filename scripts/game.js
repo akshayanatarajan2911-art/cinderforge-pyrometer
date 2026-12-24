@@ -161,13 +161,24 @@ class CinderforgeGame {
     }
   }
 
-  start() {
+  start(startLevel = 0) {
     this.audio.unlock();
     if (this.audio.startAmbientMusic) this.audio.startAmbientMusic();
     this._resetState();
+    this.level = startLevel;
+    this.ingotsForged = startLevel * 2;
+    this.highestAlloy = this._getAlloy().name;
+    this.targetWidth = this._getAlloy().targetWidth;
     this.state = "playing";
     this.ui.onStateChange(this.state);
-    this._spawnFloatingText(this.width * 0.5, this.height * 0.36, "HEAT TO THE GOLD ZONE", "#ffe08a", 22);
+    this._syncHUD();
+    this._spawnFloatingText(
+      this.width * 0.5,
+      this.height * 0.36,
+      startLevel === 0 ? "EASY · HEAT TO THE GOLD ZONE" : startLevel === 1 ? "MEDIUM · BRONZE FACTORY" : "HARD · INDUSTRIAL CHAMBER",
+      "#ffe08a",
+      22
+    );
   }
 
   togglePause() {

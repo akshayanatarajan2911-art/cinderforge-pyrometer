@@ -283,6 +283,23 @@ body {
   letter-spacing: 0.06em;
 }
 
+.level-select {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.lvl-btn {
+  padding: 8px 6px;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+}
+
+.lvl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .exit-btn:hover {
   border-color: var(--accent-danger);
   color: #ffd0cc;
