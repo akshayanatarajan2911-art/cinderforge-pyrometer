@@ -81,6 +81,7 @@ class CinderforgeGame {
     this.targetWidth = ALLOYS[0].targetWidth;
     this.targetDir = 1;
     this.temper = 0; // 0..1
+    this.zoneTimer = 18; // timed bonus countdown per kiln zone
 
     this.bellowsPhase = 0;
     this.hammerFlash = 0;
@@ -390,6 +391,7 @@ class CinderforgeGame {
 
     // Prepare next target band
     this.temper = 0;
+    this.zoneTimer = Math.max(10, 18 - this.level);
     this.targetWidth = Math.max(95, nextAlloy.targetWidth - Math.max(0, this.level - 5) * 6);
     this.targetCenter = 320 + Math.random() * 580;
     this.targetDir = Math.random() < 0.5 ? -1 : 1;
@@ -547,6 +549,7 @@ class CinderforgeGame {
     if (this.state !== "playing") return;
 
     this.playTime += dt;
+    if (this.zoneTimer > 0) this.zoneTimer = Math.max(0, this.zoneTimer - dt);
     const alloy = this._getAlloy();
 
     // Random hearth drafts for higher alloys
@@ -1352,10 +1355,11 @@ class CinderforgeGame {
       `STRIKE BONUS: Press F / Enter once Temper reaches 80%`,
     ];
     const currentTask = tasks[this.ingotsForged % tasks.length];
+    const timerTxt = ` · TIME ${Math.ceil(this.zoneTimer)}s`;
     ctx.font = '700 11px "Cascadia Code", Consolas, monospace';
     ctx.textAlign = "center";
-    ctx.fillStyle = matched ? "#ffe885" : "rgba(246, 231, 216, 0.72)";
-    ctx.fillText(matched ? `${currentTask} [IN ZONE ✓]` : currentTask, w * 0.5, barY + barH + 34);
+    ctx.fillStyle = this.zoneTimer < 5 ? "#ff5b47" : (matched ? "#ffe885" : "rgba(246, 231, 216, 0.72)");
+    ctx.fillText((matched ? `${currentTask} [IN ZONE ✓]` : currentTask) + timerTxt, w * 0.5, barY + barH + 34);
   }
 
   _drawTemperBar(ctx, w) {
