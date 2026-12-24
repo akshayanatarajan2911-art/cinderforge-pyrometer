@@ -39,6 +39,8 @@ class CinderforgeGame {
     ];
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
+    this.mediumUnlocked = localStorage.getItem("cinderforge_medium_unlocked") === "1";
+    this.victoryShown = false;
     this.settings = {
       screenShake: true,
       particleDensity: "normal",
@@ -62,6 +64,7 @@ class CinderforgeGame {
     this.maxLives = 3;
     this.ingotsForged = 0;
     this.level = 0;
+    this.victoryShown = false;
     this.actions = 0;
     this.gravityAngle = 0;
     this.displayAngle = 0;
@@ -172,6 +175,13 @@ class CinderforgeGame {
       this.lastTime = performance.now();
       this.ui.onStateChange(this.state);
     }
+  }
+
+  continueToMedium() {
+    this.state = "playing";
+    this.lastTime = performance.now();
+    this.ui.onStateChange(this.state);
+    this._spawnFloatingText(this.width * 0.5, 210, "MEDIUM LEVEL · BRONZE", "#ffbe55", 24);
   }
 
   returnToMenu() {
@@ -311,6 +321,27 @@ class CinderforgeGame {
     this.level = Math.floor(this.ingotsForged / 2);
     const nextAlloy = this._getAlloy();
     this.highestAlloy = nextAlloy.name;
+
+    // Trigger Easy-level victory & unlock Medium Level after forging 2 ingots
+    if (this.ingotsForged === 2 && !this.victoryShown) {
+      this.victoryShown = true;
+      this.mediumUnlocked = true;
+      localStorage.setItem("cinderforge_medium_unlocked", "1");
+      this.state = "victory";
+      this.input.heat = false;
+      this.input.cool = false;
+      this._spawnBurst(this.width * 0.5, this.height * 0.45, 58, "spark", ["#fff4b8", "#ffd15c", "#ff8d2b", "#74d4f7"]);
+      this.shockwaves.push(new Shockwave(this.width * 0.5, this.height * 0.45, 290, "#ffe066"));
+      if (this.ui.onVictory) {
+        this.ui.onVictory({
+          score: this.score,
+          time: this.playTime,
+          ingots: this.ingotsForged,
+          reward: this.score >= 450 ? "Gold Ember Medal" : "Apprentice Crest",
+        });
+      }
+      this.ui.onStateChange(this.state);
+    }
 
     this.hammerFlash = 0.28;
     this._addShake(0.22, isEarlyPerfect ? 11 : 7);
@@ -1063,6 +1094,18 @@ class CinderforgeGame {
     ctx.roundRect(nx - 3, barY - 8, 6, barH + 16, 3);
     ctx.fill();
     ctx.restore();
+
+    // Active Kiln Task / Puzzle Banner
+    const tasks = [
+      `TASK: Match ${targetBand.name} filament & hold steady`,
+      `CHALLENGE: Regulate zone without cracking fragile cores`,
+      `STRIKE BONUS: Press F / Enter once Temper reaches 80%`,
+    ];
+    const currentTask = tasks[this.ingotsForged % tasks.length];
+    ctx.font = '700 11px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = matched ? "#ffe885" : "rgba(246, 231, 216, 0.72)";
+    ctx.fillText(matched ? `${currentTask} [IN ZONE ✓]` : currentTask, w * 0.5, barY + barH + 34);
   }
 
   _drawTemperBar(ctx, w) {

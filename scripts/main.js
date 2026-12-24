@@ -27,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     settings: document.getElementById("overlay-settings"),
     exit: document.getElementById("overlay-exit"),
     paused: document.getElementById("overlay-pause"),
+    victory: document.getElementById("overlay-victory"),
     gameover: document.getElementById("overlay-gameover"),
   };
 
@@ -56,6 +57,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnRestartPause = document.getElementById("btn-restart-pause");
   const btnMenuPause = document.getElementById("btn-menu-pause");
   const btnMenuGameover = document.getElementById("btn-menu-gameover");
+  const btnNextLevel = document.getElementById("btn-next-level");
+  const btnMenuVictory = document.getElementById("btn-menu-victory");
   const btnMute = document.getElementById("btn-mute");
   const btnPause = document.getElementById("btn-pause");
   const btnHeat = document.getElementById("btn-heat");
@@ -88,6 +91,12 @@ document.addEventListener("DOMContentLoaded", () => {
       hud.level.textContent = `${level} · ${alloy}`;
       hud.actions.textContent = String(actions);
     },
+    onVictory({ score, time, ingots, reward }) {
+      document.getElementById("victory-score").textContent = score.toLocaleString();
+      document.getElementById("victory-time").textContent = formatTime(time);
+      document.getElementById("victory-ingots").textContent = String(ingots);
+      document.getElementById("victory-reward").textContent = reward;
+    },
     onGameOver({ score, best, ingots, alloy }) {
       finalStats.score.textContent = score.toLocaleString();
       finalStats.best.textContent = best.toLocaleString();
@@ -110,6 +119,8 @@ document.addEventListener("DOMContentLoaded", () => {
   btnRestartPause.addEventListener("click", () => game.start());
   btnMenuPause.addEventListener("click", () => game.returnToMenu());
   btnMenuGameover.addEventListener("click", () => game.returnToMenu());
+  btnNextLevel.addEventListener("click", () => game.continueToMedium());
+  btnMenuVictory.addEventListener("click", () => game.returnToMenu());
   btnResume.addEventListener("click", () => game.togglePause());
   btnPause.addEventListener("click", () => game.togglePause());
 

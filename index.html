@@ -151,6 +151,27 @@
         </div>
       </div>
 
+      <!-- Victory / Level Unlock Overlay -->
+      <div class="overlay hidden" id="overlay-victory">
+        <div class="overlay-card">
+          <img src="assets/images/forge-crest.svg" alt="Victory Crest" class="overlay-crest" width="64" height="64" />
+          <h2>Easy Level Cleared!</h2>
+          <p class="overlay-desc">
+            You mastered the Apprentice Room and earned the <strong id="victory-reward">Apprentice Crest</strong>!
+          </p>
+          <div class="summary-grid">
+            <div><span class="summary-label">Score</span><strong id="victory-score">0</strong></div>
+            <div><span class="summary-label">Time</span><strong id="victory-time">00:00</strong></div>
+            <div><span class="summary-label">Ingots</span><strong id="victory-ingots">2</strong></div>
+            <div><span class="summary-label">Unlocked</span><strong style="color:#74d4f7">Medium Level</strong></div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-next-level" class="primary-btn" type="button">Play Medium Level</button>
+            <button id="btn-menu-victory" class="secondary-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Game Over Overlay -->
       <div class="overlay hidden" id="overlay-gameover">
         <div class="overlay-card">
