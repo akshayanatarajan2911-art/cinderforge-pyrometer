@@ -569,35 +569,187 @@ class CinderforgeGame {
 
   _drawForgeScene(ctx, w, h) {
     const cx = w * 0.5;
+    const heat = Math.max(0, Math.min(1, this.temp / 1200));
+    const t = this.elapsed;
 
-    // Furnace Arch
-    ctx.fillStyle = "#1b1311";
-    ctx.strokeStyle = "#3a2720";
-    ctx.lineWidth = 4;
+    // Riveted Iron Wall Panels
+    const panelW = 160;
+    const panelH = 120;
+    for (let y = 0; y < 490; y += panelH) {
+      for (let x = 0; x < w; x += panelW) {
+        ctx.fillStyle = ((x / panelW + y / panelH) % 2 === 0) ? "rgba(38, 28, 25, 0.55)" : "rgba(30, 22, 20, 0.55)";
+        ctx.fillRect(x + 2, y + 2, panelW - 4, panelH - 4);
+        ctx.strokeStyle = "rgba(110, 86, 76, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 2, y + 2, panelW - 4, panelH - 4);
+        // Corner rivets
+        ctx.fillStyle = "rgba(155, 125, 110, 0.28)";
+        for (const [rx, ry] of [[x + 10, y + 10], [x + panelW - 10, y + 10], [x + 10, y + panelH - 10], [x + panelW - 10, y + panelH - 10]]) {
+          ctx.beginPath();
+          ctx.arc(rx, ry, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Elevated Metal Platform & Railings (upper workshop catwalk)
+    ctx.save();
+    ctx.fillStyle = "#2a2321";
+    ctx.fillRect(0, 205, w, 14);
+    ctx.strokeStyle = "#5c4a42";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, 205, w, 14);
+    // Grating ticks
+    ctx.strokeStyle = "rgba(255, 210, 170, 0.12)";
+    ctx.lineWidth = 1;
+    for (let x = 16; x < w; x += 24) {
+      ctx.beginPath();
+      ctx.moveTo(x, 205);
+      ctx.lineTo(x - 6, 219);
+      ctx.stroke();
+    }
+    // Railings
+    ctx.strokeStyle = "#4b3c36";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(cx - 290, 260, 580, 230, [140, 140, 12, 12]);
+    ctx.moveTo(0, 176);
+    ctx.lineTo(w, 176);
+    ctx.stroke();
+    for (let x = 40; x < w; x += 80) {
+      ctx.beginPath();
+      ctx.moveTo(x, 176);
+      ctx.lineTo(x, 205);
+      ctx.stroke();
+    }
+    // Support pillars
+    ctx.fillStyle = "#1c1513";
+    ctx.fillRect(142, 219, 18, 269);
+    ctx.fillRect(w - 160, 219, 18, 269);
+    ctx.restore();
+
+    // Side Bellows Room (Left Chamber)
+    ctx.save();
+    ctx.fillStyle = "#18110f";
+    ctx.strokeStyle = "#4a3329";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(22, 290, 195, 198, [14, 14, 0, 0]);
+    ctx.fill();
+    ctx.stroke();
+    // Room label plate
+    ctx.fillStyle = "#2c1e18";
+    ctx.fillRect(58, 304, 122, 22);
+    ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#cfa98e";
+    ctx.fillText("BELLOWS ROOM", 119, 319);
+    ctx.restore();
+
+    // Right Auxiliary Glowing Furnace Window
+    ctx.save();
+    ctx.fillStyle = "#1a1210";
+    ctx.strokeStyle = "#4a3329";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(w - 216, 290, 194, 198, [14, 14, 0, 0]);
+    ctx.fill();
+    ctx.stroke();
+    const auxGlow = ctx.createRadialGradient(w - 119, 415, 8, w - 119, 415, 76);
+    auxGlow.addColorStop(0, `rgba(255, 205, 95, ${0.4 + heat * 0.45})`);
+    auxGlow.addColorStop(0.55, `rgba(255, 90, 24, ${0.25 + heat * 0.35})`);
+    auxGlow.addColorStop(1, "rgba(25, 10, 6, 0.95)");
+    ctx.fillStyle = auxGlow;
+    ctx.beginPath();
+    ctx.roundRect(w - 182, 345, 126, 98, [56, 56, 8, 8]);
+    ctx.fill();
+    ctx.strokeStyle = "#6e4736";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // Iron grate bars on side furnace
+    ctx.strokeStyle = "rgba(20, 12, 10, 0.72)";
+    ctx.lineWidth = 4;
+    for (let gx = w - 156; gx <= w - 82; gx += 24) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 348);
+      ctx.lineTo(gx, 442);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Central Furnace Arch
+    ctx.fillStyle = "#1b1311";
+    ctx.strokeStyle = "#4a3228";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(cx - 265, 250, 530, 238, [130, 130, 12, 12]);
     ctx.fill();
     ctx.stroke();
 
-    // Inner coals bed
-    const coalGrad = ctx.createRadialGradient(cx, 445, 20, cx, 445, 220);
-    coalGrad.addColorStop(0, `rgba(255, 130, 30, ${0.45 + (this.temp / 1200) * 0.45})`);
-    coalGrad.addColorStop(1, "#1e120e");
-    ctx.fillStyle = coalGrad;
-    ctx.fillRect(cx - 230, 425, 460, 62);
+    // Inner Hearth Cavity
+    const cavityGrad = ctx.createRadialGradient(cx, 410, 25, cx, 410, 235);
+    cavityGrad.addColorStop(0, `rgba(255, 170, 55, ${0.3 + heat * 0.45})`);
+    cavityGrad.addColorStop(0.6, `rgba(180, 48, 16, ${0.22 + heat * 0.25})`);
+    cavityGrad.addColorStop(1, "#160d0a");
+    ctx.fillStyle = cavityGrad;
+    ctx.beginPath();
+    ctx.roundRect(cx - 220, 286, 440, 200, [105, 105, 6, 6]);
+    ctx.fill();
 
-    // Left Bellows visual
-    const pumpOffset = this.input.heat ? Math.sin(this.bellowsPhase) * 8 + 8 : 0;
+    // Animated Fire Effects inside Hearth
+    const flameCount = 9;
+    const baseHeight = 52 + heat * 78;
+    for (let i = 0; i < flameCount; i++) {
+      const fx = cx - 160 + (i / (flameCount - 1)) * 320;
+      const sway = Math.sin(t * (7 + (i % 3)) + i * 1.4) * 14;
+      const fh = baseHeight * (0.72 + 0.28 * Math.sin(t * 11 + i * 2.1));
+      const fw = 28 + (i % 2) * 10;
+
+      // Outer orange flame
+      ctx.fillStyle = `rgba(255, 96, 28, ${0.45 + heat * 0.3})`;
+      ctx.beginPath();
+      ctx.moveTo(fx - fw, 456);
+      ctx.quadraticCurveTo(fx - fw * 0.5, 456 - fh * 0.55, fx + sway, 456 - fh);
+      ctx.quadraticCurveTo(fx + fw * 0.5, 456 - fh * 0.55, fx + fw, 456);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inner gold flame core
+      ctx.fillStyle = `rgba(255, 224, 110, ${0.4 + heat * 0.4})`;
+      ctx.beginPath();
+      ctx.moveTo(fx - fw * 0.52, 456);
+      ctx.quadraticCurveTo(fx - fw * 0.2, 456 - fh * 0.38, fx + sway * 0.55, 456 - fh * 0.62);
+      ctx.quadraticCurveTo(fx + fw * 0.2, 456 - fh * 0.38, fx + fw * 0.52, 456);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Burning Charcoal Bed
+    ctx.fillStyle = "#1d110d";
+    ctx.fillRect(cx - 218, 434, 436, 52);
+    for (let i = 0; i < 26; i++) {
+      const bx = cx - 205 + i * 16.4 + Math.sin(i * 3.7) * 5;
+      const by = 448 + (i % 3) * 10;
+      const pulse = 0.55 + 0.45 * Math.sin(t * 5.2 + i * 1.9);
+      const glowAlpha = Math.min(1, (0.28 + heat * 0.65) * pulse);
+      ctx.fillStyle = i % 3 === 0 ? `rgba(255, 195, 70, ${glowAlpha})` : `rgba(255, 90, 28, ${glowAlpha})`;
+      ctx.beginPath();
+      ctx.roundRect(bx - 7, by - 5, 14, 10, 4);
+      ctx.fill();
+    }
+
+    // Animated Leather Bellows connecting Bellows Room to Hearth
+    const pumpOffset = this.input.heat ? Math.sin(this.bellowsPhase) * 9 + 9 : 0;
     ctx.save();
-    ctx.fillStyle = "#4d2f24";
-    ctx.strokeStyle = "#7c5240";
+    ctx.fillStyle = "#543225";
+    ctx.strokeStyle = "#8a5c46";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(cx - 258, 378 + pumpOffset * 0.35, 76, 36 - pumpOffset * 0.35, 8);
+    ctx.roundRect(54, 372 + pumpOffset * 0.45, 128, 48 - pumpOffset * 0.45, 10);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#8d7b72";
-    ctx.fillRect(cx - 182, 392, 26, 8);
+    // Iron nozzle duct
+    ctx.fillStyle = "#6b5d56";
+    ctx.fillRect(182, 390, 74, 12);
     ctx.restore();
 
     // Right Steam Pipe visual
@@ -633,7 +785,7 @@ class CinderforgeGame {
     const alloy = this._getAlloy();
     ctx.save();
     ctx.shadowColor = ingotColor;
-    ctx.shadowBlur = 18 + (this.temp / 1200) * 32;
+    ctx.shadowBlur = 18 + heat * 34;
     ctx.fillStyle = ingotColor;
     ctx.strokeStyle = alloy.tint;
     ctx.lineWidth = 2.5;
@@ -656,8 +808,8 @@ class CinderforgeGame {
     // Ground floor line
     ctx.fillStyle = "#140e0c";
     ctx.fillRect(0, 488, w, h - 488);
-    ctx.fillStyle = "#2f211b";
-    ctx.fillRect(0, 488, w, 3);
+    ctx.fillStyle = "#3a2820";
+    ctx.fillRect(0, 488, w, 4);
   }
 
   _drawPyrometerBar(ctx, w) {
