@@ -26,6 +26,8 @@ class CinderforgeGame {
     this.blacksmith = new Blacksmith(315, 488);
     this.intakeBellows = new BellowsMachine(54, 372, "intake");
     this.exhaustBellows = new BellowsMachine(this.width - 182, 372, "exhaust");
+    this.pyroLeft = new PyrometerMachine(258, 458, "PYRO-A");
+    this.pyroRight = new PyrometerMachine(this.width - 258, 458, "PYRO-B");
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
     this.settings = {
@@ -369,6 +371,10 @@ class CinderforgeGame {
       const px = this.blacksmith ? this.blacksmith.x : 315;
       this.intakeBellows.update(dt, this.state === "playing" && this.input.heat, px);
       this.exhaustBellows.update(dt, this.state === "playing" && this.input.cool, px);
+    }
+    if (this.pyroLeft && this.pyroRight) {
+      this.pyroLeft.update(dt, this.temp, this.targetCenter, this.targetWidth);
+      this.pyroRight.update(dt, this.temp, this.targetCenter, this.targetWidth);
     }
 
     // Ambient embers even in menu/pause
@@ -775,6 +781,10 @@ class CinderforgeGame {
     // Interactive Bellows Machines (drawn on top of furnace ducts)
     if (this.intakeBellows) this.intakeBellows.draw(ctx);
     if (this.exhaustBellows) this.exhaustBellows.draw(ctx);
+
+    // Interactive Cinder-Hearth Pyrometer Machines
+    if (this.pyroLeft) this.pyroLeft.draw(ctx, this.temp);
+    if (this.pyroRight) this.pyroRight.draw(ctx, this.temp);
 
     // Anvil Pedestal
     ctx.fillStyle = "#2b2523";

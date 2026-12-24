@@ -452,3 +452,109 @@ class BellowsMachine {
     ctx.restore();
   }
 }
+
+class PyrometerMachine {
+  constructor(x, y, label = "PYRO-1") {
+    this.x = x;
+    this.y = y;
+    this.label = label;
+    this.stress = 0; // 0..1 fragility stress
+    this.pulse = 0;
+  }
+
+  update(dt, temp, targetCenter, targetWidth) {
+    this.pulse += dt * 6;
+    const distFromTarget = Math.abs(temp - targetCenter) - targetWidth * 0.5;
+    const extreme = temp > 1000 || temp < 180;
+    if (extreme || distFromTarget > 260) {
+      this.stress = Math.min(1, this.stress + dt * 0.75);
+    } else {
+      this.stress = Math.max(0, this.stress - dt * 0.45);
+    }
+  }
+
+  _filamentColor(temp) {
+    if (temp < 240) return "#56c2e8";
+    if (temp < 560) return "#ff8c33";
+    if (temp < 960) return "#ffd44d";
+    return "#fff4c4";
+  }
+
+  draw(ctx, temp) {
+    const color = this._filamentColor(temp);
+    const norm = Math.max(0, Math.min(1, temp / 1200));
+    const unstable = this.stress > 0.35;
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Iron pedestal casing
+    ctx.fillStyle = "#221916";
+    ctx.strokeStyle = unstable ? "#ff5b47" : "#5c453b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-26, -54, 52, 82, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Fragile glass core tube
+    ctx.fillStyle = "rgba(18, 22, 26, 0.9)";
+    ctx.strokeStyle = "rgba(190, 225, 240, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-14, -44, 28, 44, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    // Colored glowing filament coil inside core
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10 + norm * 14;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 4; i++) {
+      const fy = -38 + i * 8;
+      const fx = i % 2 === 0 ? -7 : 7;
+      if (i === 0) ctx.moveTo(0, -40);
+      ctx.lineTo(fx, fy);
+    }
+    ctx.lineTo(0, -4);
+    ctx.stroke();
+    ctx.restore();
+
+    // Visible fracture cracks when core is stressed
+    if (this.stress > 0.25) {
+      ctx.strokeStyle = `rgba(255, 235, 220, ${Math.min(0.95, this.stress)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-10, -34);
+      ctx.lineTo(-2, -24);
+      ctx.lineTo(-7, -15);
+      if (this.stress > 0.6) {
+        ctx.moveTo(10, -28);
+        ctx.lineTo(2, -19);
+        ctx.lineTo(8, -10);
+      }
+      ctx.stroke();
+    }
+
+    // Temperature indicator mini bar
+    ctx.fillStyle = "#140f0d";
+    ctx.fillRect(-18, 6, 36, 7);
+    ctx.fillStyle = color;
+    ctx.fillRect(-17, 7, Math.max(2, 34 * norm), 5);
+
+    // Digital readout & label
+    ctx.font = '700 9px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = color;
+    ctx.fillText(`${Math.round(temp)}°`, 0, 23);
+
+    ctx.font = '700 8px "Cascadia Code", Consolas, monospace';
+    ctx.fillStyle = unstable ? "#ff8c7a" : "#bfa391";
+    ctx.fillText(this.label, 0, -59);
+
+    ctx.restore();
+  }
+}
