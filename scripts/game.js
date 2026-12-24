@@ -533,6 +533,13 @@ class CinderforgeGame {
     }
   }
 
+  _filamentBand(temp) {
+    if (temp < 240) return { name: "CYAN", color: "#56c2e8" };
+    if (temp < 560) return { name: "AMBER", color: "#ff8c33" };
+    if (temp < 960) return { name: "GOLD", color: "#ffd44d" };
+    return { name: "WHITE", color: "#fff4c4" };
+  }
+
   render() {
     const ctx = this.ctx;
     const w = this.width;
@@ -841,11 +848,23 @@ class CinderforgeGame {
     const barW = w - 180;
     const barH = 34;
 
-    // Label
+    // Label & filament color matching indicator
+    const targetBand = this._filamentBand(this.targetCenter);
+    const currentBand = this._filamentBand(this.temp);
+    const matched = targetBand.name === currentBand.name;
+
     ctx.font = '700 13px "Cascadia Code", Consolas, monospace';
     ctx.textAlign = "left";
     ctx.fillStyle = "#c9a892";
-    ctx.fillText("PYROMETER", barX, barY - 12);
+    ctx.fillText("PYROMETER · MATCH:", barX, barY - 12);
+
+    ctx.fillStyle = targetBand.color;
+    ctx.fillRect(barX + 158, barY - 22, 12, 12);
+    ctx.fillText(
+      matched ? `${targetBand.name} ✓` : targetBand.name,
+      barX + 176,
+      barY - 12
+    );
 
     ctx.textAlign = "right";
     ctx.fillStyle = this.temp > 1020 ? "#ff5b47" : this.temp < 180 ? "#6ed0f5" : "#ffe08a";
