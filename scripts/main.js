@@ -14,9 +14,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const overlays = {
     menu: document.getElementById("overlay-start"),
+    instructions: document.getElementById("overlay-instructions"),
+    settings: document.getElementById("overlay-settings"),
+    exit: document.getElementById("overlay-exit"),
     paused: document.getElementById("overlay-pause"),
     gameover: document.getElementById("overlay-gameover"),
   };
+
+  function showOverlay(name) {
+    Object.entries(overlays).forEach(([key, el]) => {
+      if (el) el.classList.toggle("hidden", key !== name);
+    });
+  }
 
   const finalStats = {
     score: document.getElementById("final-score"),
@@ -26,22 +35,37 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const btnStart = document.getElementById("btn-start");
+  const btnInstructions = document.getElementById("btn-instructions");
+  const btnSettings = document.getElementById("btn-settings");
+  const btnExit = document.getElementById("btn-exit");
+  const btnBackInstructions = document.getElementById("btn-back-instructions");
+  const btnBackSettings = document.getElementById("btn-back-settings");
+  const btnBackExit = document.getElementById("btn-back-exit");
+  const btnResetBest = document.getElementById("btn-reset-best");
   const btnResume = document.getElementById("btn-resume");
   const btnRestart = document.getElementById("btn-restart");
   const btnRestartPause = document.getElementById("btn-restart-pause");
+  const btnMenuPause = document.getElementById("btn-menu-pause");
+  const btnMenuGameover = document.getElementById("btn-menu-gameover");
   const btnMute = document.getElementById("btn-mute");
   const btnPause = document.getElementById("btn-pause");
   const btnHeat = document.getElementById("btn-heat");
   const btnCool = document.getElementById("btn-cool");
   const btnStrike = document.getElementById("btn-strike");
 
+  const settingSound = document.getElementById("setting-sound");
+  const settingShake = document.getElementById("setting-shake");
+  const settingParticles = document.getElementById("setting-particles");
+
   const audio = new ForgeAudio();
 
   const game = new CinderforgeGame(canvas, audio, {
     onStateChange(state) {
-      overlays.menu.classList.toggle("hidden", state !== "menu");
-      overlays.paused.classList.toggle("hidden", state !== "paused");
-      overlays.gameover.classList.toggle("hidden", state !== "gameover");
+      if (state === "playing") {
+        showOverlay(null);
+      } else {
+        showOverlay(state);
+      }
       btnPause.textContent = state === "paused" ? "▶" : "⏸";
     },
     onHUDUpdate({ score, best, alloy, combo, lives }) {
@@ -61,14 +85,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Buttons
   btnStart.addEventListener("click", () => game.start());
+  btnInstructions.addEventListener("click", () => showOverlay("instructions"));
+  btnSettings.addEventListener("click", () => showOverlay("settings"));
+  btnExit.addEventListener("click", () => showOverlay("exit"));
+  btnBackInstructions.addEventListener("click", () => showOverlay("menu"));
+  btnBackSettings.addEventListener("click", () => showOverlay("menu"));
+  btnBackExit.addEventListener("click", () => showOverlay("menu"));
+  btnResetBest.addEventListener("click", () => game.resetBestScore());
+
   btnRestart.addEventListener("click", () => game.start());
   btnRestartPause.addEventListener("click", () => game.start());
+  btnMenuPause.addEventListener("click", () => game.returnToMenu());
+  btnMenuGameover.addEventListener("click", () => game.returnToMenu());
   btnResume.addEventListener("click", () => game.togglePause());
   btnPause.addEventListener("click", () => game.togglePause());
 
   btnMute.addEventListener("click", () => {
     const muted = audio.toggleMute();
     btnMute.textContent = muted ? "🔇" : "🔊";
+    settingSound.checked = !muted;
+  });
+
+  // Settings wiring
+  settingSound.addEventListener("change", () => {
+    audio.muted = !settingSound.checked;
+    btnMute.textContent = audio.muted ? "🔇" : "🔊";
+  });
+  settingShake.addEventListener("change", () => {
+    game.applySettings({ screenShake: settingShake.checked });
+  });
+  settingParticles.addEventListener("change", () => {
+    game.applySettings({ particleDensity: settingParticles.value });
   });
 
   // Hold helper for touch & mouse footer buttons

@@ -183,6 +183,107 @@ body {
   pointer-events: none;
 }
 
+/* Main Menu Workshop Background */
+.menu-overlay {
+  background:
+    linear-gradient(180deg, rgba(10, 6, 5, 0.52) 0%, rgba(10, 6, 5, 0.68) 100%),
+    url("../assets/images/workshop-bg.svg") center / cover no-repeat;
+  backdrop-filter: none;
+}
+
+.menu-panel {
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  padding: 26px 28px 30px;
+  border-radius: 18px;
+  background: rgba(19, 12, 10, 0.72);
+  border: 1px solid rgba(255, 160, 88, 0.28);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 48px rgba(255, 98, 28, 0.16);
+  backdrop-filter: blur(5px);
+}
+
+.menu-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 6px;
+}
+
+.menu-title {
+  font-size: 2.35rem;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff3e3;
+  text-shadow: 0 4px 20px rgba(255, 92, 24, 0.45);
+  margin-bottom: 22px;
+}
+
+.menu-title span {
+  font-size: 1.55rem;
+  letter-spacing: 0.14em;
+  color: #ffbe55;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-btn {
+  width: 100%;
+  padding: 13px 20px;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+
+.exit-btn:hover {
+  border-color: var(--accent-danger);
+  color: #ffd0cc;
+}
+
+/* Settings rows */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-iron);
+  font-size: 0.94rem;
+  cursor: pointer;
+}
+
+.setting-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-ember);
+  cursor: pointer;
+}
+
+.setting-row select {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid #593d32;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
 .overlay-card {
   width: 100%;
   max-width: 460px;

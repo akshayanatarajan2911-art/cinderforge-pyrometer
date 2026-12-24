@@ -24,6 +24,10 @@ class CinderforgeGame {
     this.input = { heat: false, cool: false };
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
+    this.settings = {
+      screenShake: true,
+      particleDensity: "normal",
+    };
     this.rafId = null;
     this.lastTime = 0;
 
@@ -96,6 +100,24 @@ class CinderforgeGame {
     }
   }
 
+  returnToMenu() {
+    this.input.heat = false;
+    this.input.cool = false;
+    this._resetState();
+    this.state = "menu";
+    this.ui.onStateChange(this.state);
+  }
+
+  applySettings(nextSettings) {
+    this.settings = { ...this.settings, ...nextSettings };
+  }
+
+  resetBestScore() {
+    this.bestScore = 0;
+    localStorage.removeItem("cinderforge_best");
+    this._syncHUD();
+  }
+
   setHeatInput(active) {
     if (this.state !== "playing") return;
     if (active) this.audio.unlock();
@@ -137,6 +159,7 @@ class CinderforgeGame {
   }
 
   _addShake(duration, power) {
+    if (!this.settings.screenShake) return;
     this.shakeTime = Math.max(this.shakeTime, duration);
     this.shakePower = Math.max(this.shakePower, power);
   }
@@ -146,7 +169,9 @@ class CinderforgeGame {
   }
 
   _spawnBurst(x, y, count, kind, colorPalette) {
-    for (let i = 0; i < count; i++) {
+    const scale = this.settings.particleDensity === "low" ? 0.45 : this.settings.particleDensity === "high" ? 1.55 : 1;
+    const total = Math.max(1, Math.round(count * scale));
+    for (let i = 0; i < total; i++) {
       const angle = Math.random() * Math.PI * 2;
       const speed = kind === "spark" ? 90 + Math.random() * 290 : 35 + Math.random() * 95;
       const vx = Math.cos(angle) * speed;

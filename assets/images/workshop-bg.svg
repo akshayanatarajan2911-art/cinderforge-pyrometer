@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d0807"/>
+      <stop offset="55%" stop-color="#1b110d"/>
+      <stop offset="100%" stop-color="#0a0605"/>
+    </linearGradient>
+    <radialGradient id="hearthGlow" cx="50%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#ffaa3b" stop-opacity="0.72"/>
+      <stop offset="35%" stop-color="#ff5a1f" stop-opacity="0.34"/>
+      <stop offset="72%" stop-color="#7a1e0a" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fireCore" cx="50%" cy="80%" r="55%">
+      <stop offset="0%" stop-color="#fff6c2"/>
+      <stop offset="45%" stop-color="#ff8d29"/>
+      <stop offset="100%" stop-color="#b8250b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a1a14"/>
+      <stop offset="100%" stop-color="#130b09"/>
+    </linearGradient>
+    <linearGradient id="anvilMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e433f"/>
+      <stop offset="50%" stop-color="#28211f"/>
+      <stop offset="100%" stop-color="#14100f"/>
+    </linearGradient>
+    <pattern id="bricks" width="120" height="60" patternUnits="userSpaceOnUse">
+      <path d="M0 0 H120 V60 H0 Z M0 30 H120 M60 0 V30 M0 30 V60 M120 30 V60" fill="none" stroke="#ffcaa1" stroke-opacity="0.05" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- Stone wall -->
+  <rect width="1280" height="720" fill="url(#wall)"/>
+  <rect width="1280" height="720" fill="url(#bricks)"/>
+
+  <!-- Warm ambient hearth light -->
+  <rect width="1280" height="720" fill="url(#hearthGlow)"/>
+
+  <!-- Timber ceiling beams -->
+  <rect x="0" y="0" width="1280" height="44" fill="url(#beam)"/>
+  <rect x="90" y="0" width="46" height="720" fill="url(#beam)" opacity="0.85"/>
+  <rect x="1144" y="0" width="46" height="720" fill="url(#beam)" opacity="0.85"/>
+  <path d="M136 44 L236 144 L236 176 L136 76 Z" fill="#1f130f"/>
+  <path d="M1144 44 L1044 144 L1044 176 L1144 76 Z" fill="#1f130f"/>
+
+  <!-- Left tool rack: hanging hammers & tongs -->
+  <g transform="translate(190, 210)" opacity="0.82">
+    <rect x="0" y="0" width="170" height="12" rx="4" fill="#3b261d"/>
+    <!-- Hammer 1 -->
+    <rect x="26" y="12" width="10" height="120" rx="3" fill="#5c3a28"/>
+    <rect x="10" y="112" width="42" height="22" rx="4" fill="#3d3533"/>
+    <!-- Hammer 2 -->
+    <rect x="78" y="12" width="9" height="98" rx="3" fill="#63402d"/>
+    <rect x="65" y="96" width="35" height="18" rx="3" fill="#463d3b"/>
+    <!-- Tongs -->
+    <path d="M128 12 L136 95 L146 130 M142 12 L134 95 L124 130" stroke="#3c3432" stroke-width="6" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- Right shelf: crucibles & ingot stacks -->
+  <g transform="translate(920, 225)" opacity="0.82">
+    <rect x="0" y="0" width="170" height="14" rx="4" fill="#3b261d"/>
+    <path d="M22 0 L30 -44 L66 -44 L74 0 Z" fill="#332b28" stroke="#59463e" stroke-width="2"/>
+    <path d="M98 0 L108 -18 L142 -18 L152 0 Z" fill="#6e503d"/>
+    <path d="M104 -18 L112 -34 L138 -34 L146 -18 Z" fill="#826049"/>
+  </g>
+
+  <!-- Central stone furnace chimney & arch -->
+  <path d="M360 580 L360 320 C360 190 920 190 920 320 L920 580 Z" fill="#170f0c" stroke="#3c261d" stroke-width="6"/>
+  <path d="M490 215 L520 0 L760 0 L790 215 Z" fill="#150e0c" stroke="#2d1e18" stroke-width="4"/>
+
+  <!-- Glowing hearth opening -->
+  <path d="M410 560 L410 370 C410 270 870 270 870 370 L870 560 Z" fill="#210d07"/>
+  <ellipse cx="640" cy="520" rx="220" ry="120" fill="url(#fireCore)"/>
+  <!-- Stylized flames -->
+  <path d="M510 560 C520 460 560 440 570 390 C595 450 615 445 640 350 C668 430 695 445 715 385 C730 450 765 480 770 560 Z" fill="#ff6b26" opacity="0.65"/>
+  <path d="M555 560 C570 485 605 465 640 405 C670 465 708 490 725 560 Z" fill="#ffd15c" opacity="0.72"/>
+
+  <!-- Silhouette anvil in foreground -->
+  <g transform="translate(640, 560)">
+    <path d="M-210 -22 L-115 -34 L125 -34 L205 -16 L125 6 L82 6 L112 96 L-112 96 L-82 6 L-125 6 Z" fill="url(#anvilMetal)" stroke="#5b4942" stroke-width="2"/>
+  </g>
+
+  <!-- Workshop floor -->
+  <rect x="0" y="592" width="1280" height="128" fill="#110a08"/>
+  <rect x="0" y="592" width="1280" height="4" fill="#3a251c"/>
+
+  <!-- Floating embers -->
+  <g fill="#ffcf5c">
+    <circle cx="480" cy="340" r="3" opacity="0.8"/>
+    <circle cx="545" cy="240" r="2.2" opacity="0.7"/>
+    <circle cx="620" cy="180" r="3.4" opacity="0.65"/>
+    <circle cx="710" cy="275" r="2.5" opacity="0.8"/>
+    <circle cx="785" cy="360" r="2.8" opacity="0.75"/>
+    <circle cx="840" cy="210" r="2" opacity="0.6"/>
+    <circle cx="420" cy="430" r="2.4" opacity="0.65"/>
+  </g>
+</svg>

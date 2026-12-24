@@ -54,14 +54,29 @@
     <main class="stage-wrap">
       <canvas id="game-canvas" width="960" height="580" aria-label="Cinderforge Pyrometer Game Canvas"></canvas>
 
-      <!-- Title / Start Overlay -->
-      <div class="overlay" id="overlay-start">
+      <!-- Title / Main Menu Overlay -->
+      <div class="overlay menu-overlay" id="overlay-start">
+        <div class="menu-panel">
+          <img src="assets/images/forge-crest.svg" alt="Cinderforge Crest" class="overlay-crest" width="76" height="76" />
+          <p class="menu-kicker">Master of the Molten Hearth</p>
+          <h2 class="menu-title">Cinderforge<br /><span>Pyrometer</span></h2>
+
+          <nav class="menu-actions" aria-label="Main Menu">
+            <button id="btn-start" class="primary-btn menu-btn" type="button">🔥 Play Game</button>
+            <button id="btn-instructions" class="secondary-btn menu-btn" type="button">📜 Instructions</button>
+            <button id="btn-settings" class="secondary-btn menu-btn" type="button">⚙ Settings</button>
+            <button id="btn-exit" class="secondary-btn menu-btn exit-btn" type="button">🚪 Exit</button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Instructions Overlay -->
+      <div class="overlay hidden" id="overlay-instructions">
         <div class="overlay-card">
-          <img src="assets/images/forge-crest.svg" alt="Cinderforge Crest" class="overlay-crest" width="64" height="64" />
-          <h2>Cinderforge Pyrometer</h2>
+          <h2>Instructions</h2>
           <p class="overlay-desc">
-            Keep the molten ingot inside the glowing <strong>target zone</strong> to temper it.
-            Don’t let it freeze at <code>0°C</code> or melt down at <code>1200°C</code>.
+            Keep the molten ingot inside the glowing <strong>gold target zone</strong> to fill its Temper bar.
+            Don’t let it freeze at <code>0°C</code> or melt down at <code>1200°C</code>!
           </p>
           <div class="controls-grid">
             <div><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd><span>Pump Bellows (Heat)</span></div>
@@ -69,7 +84,50 @@
             <div><kbd>F</kbd> / <kbd>Enter</kbd><span>Strike at 80%+ (Bonus)</span></div>
             <div><kbd>P</kbd> / <kbd>M</kbd><span>Pause / Mute</span></div>
           </div>
-          <button id="btn-start" class="primary-btn" type="button">Ignite the Forge</button>
+          <p class="overlay-desc" style="font-size:0.84rem;margin-bottom:18px;">
+            Forge higher alloys (Iron → Bronze → Damascus → Mythril → Obsidian → Starforge) as target zones narrow and hearth drafts kick in.
+          </p>
+          <button id="btn-back-instructions" class="primary-btn" type="button">Back to Menu</button>
+        </div>
+      </div>
+
+      <!-- Settings Overlay -->
+      <div class="overlay hidden" id="overlay-settings">
+        <div class="overlay-card">
+          <h2>Settings</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Sound Effects</span>
+              <input type="checkbox" id="setting-sound" checked />
+            </label>
+            <label class="setting-row">
+              <span>Screen Shake</span>
+              <input type="checkbox" id="setting-shake" checked />
+            </label>
+            <label class="setting-row">
+              <span>Particle Density</span>
+              <select id="setting-particles">
+                <option value="low">Low</option>
+                <option value="normal" selected>Normal</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+          </div>
+          <div class="btn-row" style="margin-top:20px;">
+            <button id="btn-reset-best" class="secondary-btn" type="button">Reset Best</button>
+            <button id="btn-back-settings" class="primary-btn" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exit Overlay -->
+      <div class="overlay hidden" id="overlay-exit">
+        <div class="overlay-card">
+          <h2>Embers Banked</h2>
+          <p class="overlay-desc">
+            Thanks for tending the <strong>Cinderforge</strong>. You can safely close this browser tab, or return whenever you're ready to forge again.
+          </p>
+          <button id="btn-back-exit" class="primary-btn" type="button">Return to Menu</button>
         </div>
       </div>
 
@@ -81,6 +139,7 @@
           <div class="btn-row">
             <button id="btn-resume" class="primary-btn" type="button">Resume</button>
             <button id="btn-restart-pause" class="secondary-btn" type="button">Restart</button>
+            <button id="btn-menu-pause" class="secondary-btn" type="button">Main Menu</button>
           </div>
         </div>
       </div>
@@ -95,7 +154,10 @@
             <div><span class="summary-label">Ingots Forged</span><strong id="final-ingots">0</strong></div>
             <div><span class="summary-label">Highest Alloy</span><strong id="final-alloy">Iron</strong></div>
           </div>
-          <button id="btn-restart" class="primary-btn" type="button">Reforge</button>
+          <div class="btn-row">
+            <button id="btn-restart" class="primary-btn" type="button">Reforge</button>
+            <button id="btn-menu-gameover" class="secondary-btn" type="button">Main Menu</button>
+          </div>
         </div>
       </div>
     </main>
