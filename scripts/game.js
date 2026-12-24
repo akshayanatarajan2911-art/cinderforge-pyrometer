@@ -2,7 +2,7 @@
  * Core HTML5 Canvas simulation & renderer for Cinderforge Pyrometer.
  */
 const ALLOYS = [
-  { name: "Iron", targetWidth: 230, driftSpeed: 0, baseScore: 100, temperRate: 0.34, tint: "#d9825b" },
+  { name: "Iron (Easy)", targetWidth: 280, driftSpeed: 0, baseScore: 100, temperRate: 0.4, tint: "#e39b6d" },
   { name: "Bronze", targetWidth: 205, driftSpeed: 18, baseScore: 150, temperRate: 0.32, tint: "#e3a857" },
   { name: "Damascus", targetWidth: 180, driftSpeed: 28, baseScore: 220, temperRate: 0.3, tint: "#cbd5e1" },
   { name: "Mythril", targetWidth: 160, driftSpeed: 38, baseScore: 300, temperRate: 0.28, tint: "#6ee7f9" },
@@ -592,12 +592,13 @@ class CinderforgeGame {
       }
     }
 
-    // Dynamic hearth glow tied to temperature
+    // Dynamic hearth glow tied to temperature (extra warm golden lighting on Easy level)
     const heatNorm = this.temp / 1200;
+    const easyWarmth = this.level === 0 ? 0.14 : 0;
     const flicker = Math.sin(this.elapsed * 14) * 0.04 + Math.sin(this.elapsed * 23) * 0.02;
-    const glowGrad = ctx.createRadialGradient(w * 0.5, 385, 20, w * 0.5, 385, 360 + heatNorm * 130);
-    glowGrad.addColorStop(0, `rgba(255, ${Math.round(115 + heatNorm * 90)}, 35, ${Math.min(0.6, 0.16 + heatNorm * 0.36 + flicker)})`);
-    glowGrad.addColorStop(0.55, `rgba(210, 58, 18, ${0.08 + heatNorm * 0.12})`);
+    const glowGrad = ctx.createRadialGradient(w * 0.5, 385, 20, w * 0.5, 385, 360 + heatNorm * 130 + (this.level === 0 ? 90 : 0));
+    glowGrad.addColorStop(0, `rgba(255, ${Math.round(130 + heatNorm * 85)}, ${this.level === 0 ? 60 : 35}, ${Math.min(0.68, 0.18 + easyWarmth + heatNorm * 0.34 + flicker)})`);
+    glowGrad.addColorStop(0.55, `rgba(215, 78, 22, ${0.09 + easyWarmth * 0.45 + heatNorm * 0.12})`);
     glowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = glowGrad;
     ctx.fillRect(0, 0, w, h);
@@ -761,6 +762,21 @@ class CinderforgeGame {
     ctx.roundRect(cx - 265, 250, 530, 238, [130, 130, 12, 12]);
     ctx.fill();
     ctx.stroke();
+
+    // Easy-level workshop room sign
+    if (this.level === 0) {
+      ctx.fillStyle = "#2b1d17";
+      ctx.strokeStyle = "#7a533c";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 125, 224, 250, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffdf9e";
+      ctx.fillText("APPRENTICE ROOM · EASY LEVEL", cx, 239);
+    }
 
     // Inner Hearth Cavity
     const cavityGrad = ctx.createRadialGradient(cx, 410, 25, cx, 410, 235);
