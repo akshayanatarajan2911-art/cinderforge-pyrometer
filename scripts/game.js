@@ -97,6 +97,8 @@ class CinderforgeGame {
     this.particles = [];
     this.shockwaves = [];
     this.floatingTexts = [];
+    this.charcoalDrafts = [];
+    this.draftCooldown = 0;
 
     this._syncHUD();
   }
@@ -195,6 +197,9 @@ class CinderforgeGame {
   }
 
   continueToMedium() {
+    this.zoneTimer = 17;
+    this.charcoalDrafts = [];
+    this.draftCooldown = 0;
     this.state = "playing";
     this.lastTime = performance.now();
     this.ui.onStateChange(this.state);
