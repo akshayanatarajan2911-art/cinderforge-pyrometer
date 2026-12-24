@@ -208,6 +208,18 @@ class CinderforgeGame {
     this.actions += 1;
     if (this.actions % 5 === 0) {
       this.gravityAngle += Math.PI / 2;
+
+      // Change moving platform orientation & boost speed on rotation
+      if (this.movingPlatform) {
+        this.movingPlatform.dir *= -1;
+        this.movingPlatform.speed = Math.min(115, this.movingPlatform.speed + 6);
+      }
+
+      // Trigger environmental draft & ember burst interaction
+      this.draftActive = 1.6;
+      this.draftDir = (this.actions / 5) % 2 === 0 ? -1 : 1;
+      this._spawnBurst(this.width * 0.5, 460, 18, "ember", ["#ff6b2b", "#ffbe3b", "#74d4f7"]);
+
       this._addShake(0.2, 8);
       this._spawnFloatingText(
         this.width * 0.5,
