@@ -163,22 +163,66 @@ class Blacksmith {
   update(dt, moveDir, worldWidth, isWorking = false) {
     this.animTime += dt;
 
-    const speed = 220;
-    this.vx = moveDir * speed;
+    // Smooth horizontal acceleration & friction
+    const maxSpeed = 250;
+    const accel = moveDir !== 0 ? 1500 : 1200;
+    const targetVx = moveDir * maxSpeed;
+
+    if (this.vx < targetVx) {
+      this.vx = Math.min(targetVx, this.vx + accel * dt);
+    } else if (this.vx > targetVx) {
+      this.vx = Math.max(targetVx, this.vx - accel * dt);
+    }
+
     if (moveDir !== 0) {
       this.facing = moveDir > 0 ? 1 : -1;
     }
 
-    this.x = Math.max(48, Math.min(worldWidth - 48, this.x + this.vx * dt));
+    // Horizontal movement & wall collision boundaries
+    const minX = 44;
+    const maxX = worldWidth - 44;
+    this.x += this.vx * dt;
+    if (this.x < minX) {
+      this.x = minX;
+      this.vx = 0;
+    } else if (this.x > maxX) {
+      this.x = maxX;
+      this.vx = 0;
+    }
 
-    // Gravity & floor collision
+    // Vertical physics & one-way platform / ceiling / floor collisions
+    const prevY = this.y;
     if (!this.onGround) {
       this.vy += 1080 * dt;
       this.y += this.vy * dt;
-      if (this.y >= this.groundY) {
+
+      // Ceiling boundary
+      const headHeight = 82;
+      if (this.y - headHeight < 0) {
+        this.y = headHeight;
+        if (this.vy < 0) this.vy = 0;
+      }
+
+      // Land on central anvil surface when falling
+      const anvilLeft = worldWidth * 0.5 - 140;
+      const anvilRight = worldWidth * 0.5 + 140;
+      const anvilTop = 365;
+      if (this.vy >= 0 && this.x >= anvilLeft && this.x <= anvilRight && prevY <= anvilTop && this.y >= anvilTop) {
+        this.y = anvilTop;
+        this.vy = 0;
+        this.onGround = true;
+      } else if (this.y >= this.groundY) {
+        // Workshop floor boundary
         this.y = this.groundY;
         this.vy = 0;
         this.onGround = true;
+      }
+    } else {
+      // Walk off the anvil edge -> begin falling
+      const anvilLeft = worldWidth * 0.5 - 140;
+      const anvilRight = worldWidth * 0.5 + 140;
+      if (this.y < this.groundY && (this.x < anvilLeft || this.x > anvilRight)) {
+        this.onGround = false;
       }
     }
 
@@ -191,7 +235,7 @@ class Blacksmith {
       this.animState = this.vy < 0 ? "jumping" : "falling";
     } else if (this.interactTimer > 0 || isWorking) {
       this.animState = "interacting";
-    } else if (Math.abs(this.vx) > 5) {
+    } else if (Math.abs(this.vx) > 12) {
       this.animState = "walking";
     } else {
       this.animState = "idle";
