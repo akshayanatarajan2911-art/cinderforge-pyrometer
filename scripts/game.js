@@ -41,6 +41,7 @@ class CinderforgeGame {
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
     this.mediumUnlocked = localStorage.getItem("cinderforge_medium_unlocked") === "1";
+    this.hardUnlocked = localStorage.getItem("cinderforge_hard_unlocked") === "1";
     this.victoryShown = false;
     this.settings = {
       screenShake: true,
@@ -322,6 +323,15 @@ class CinderforgeGame {
     this.level = Math.floor(this.ingotsForged / 2);
     const nextAlloy = this._getAlloy();
     this.highestAlloy = nextAlloy.name;
+
+    // Trigger Medium-level victory & unlock Hard Level after forging 4 ingots
+    if (this.ingotsForged === 4 && !this.hardUnlocked) {
+      this.hardUnlocked = true;
+      localStorage.setItem("cinderforge_hard_unlocked", "1");
+      this._spawnBurst(this.width * 0.5, this.height * 0.45, 72, "spark", ["#ffffff", "#ffe066", "#ff6b2b", "#b788ff"]);
+      this.shockwaves.push(new Shockwave(this.width * 0.5, this.height * 0.45, 340, "#b788ff"));
+      this._spawnFloatingText(this.width * 0.5, 225, "HARD LEVEL UNLOCKED! ★", "#d8b4fe", 26);
+    }
 
     // Trigger Easy-level victory & unlock Medium Level after forging 2 ingots
     if (this.ingotsForged === 2 && !this.victoryShown) {
