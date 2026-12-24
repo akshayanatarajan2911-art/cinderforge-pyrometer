@@ -28,6 +28,7 @@ class CinderforgeGame {
     this.exhaustBellows = new BellowsMachine(this.width - 182, 372, "exhaust");
     this.pyroLeft = new PyrometerMachine(258, 458, "PYRO-A");
     this.pyroRight = new PyrometerMachine(this.width - 258, 458, "PYRO-B");
+    this.pyroTop = new PyrometerMachine(this.width * 0.5, 210, "PYRO-C");
     this.movingPlatform = { x: 480, y: 292, w: 124, h: 12, dir: 1, minX: 295, maxX: 665, speed: 52 };
     this.charcoalBlocks = [
       { x: 205, y: 462, w: 36, h: 26 },
@@ -436,6 +437,9 @@ class CinderforgeGame {
     if (this.pyroLeft && this.pyroRight) {
       this.pyroLeft.update(dt, this.temp, this.targetCenter, this.targetWidth);
       this.pyroRight.update(dt, this.temp, this.targetCenter, this.targetWidth);
+    }
+    if (this.pyroTop && this.level >= 1) {
+      this.pyroTop.update(dt, this.temp, this.targetCenter, this.targetWidth);
     }
 
     // Slow-moving steel platform oscillation
@@ -968,6 +972,7 @@ class CinderforgeGame {
     // Interactive Cinder-Hearth Pyrometer Machines
     if (this.pyroLeft) this.pyroLeft.draw(ctx, this.temp);
     if (this.pyroRight) this.pyroRight.draw(ctx, this.temp);
+    if (this.pyroTop && this.level >= 1) this.pyroTop.draw(ctx, this.temp);
 
     // Anvil Pedestal
     ctx.fillStyle = "#2b2523";
