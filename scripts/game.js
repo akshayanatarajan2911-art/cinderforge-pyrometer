@@ -528,9 +528,59 @@ class CinderforgeGame {
     });
 
     // Ambient embers even in menu/pause
-    const moveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    const rawMoveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    // Gravity rotation physically affects player movement direction
+    const rotStep = ((Math.round(this.gravityAngle / (Math.PI / 2)) % 4) + 4) % 4;
+    const gravityMoveDir = rotStep === 2 ? -rawMoveDir : rawMoveDir;
+    const sideGravityDrift = rotStep === 1 ? 0.22 : rotStep === 3 ? -0.22 : 0;
+    const moveDir = this.state === "playing" ? gravityMoveDir + sideGravityDrift : 0;
+
     if (this.blacksmith) {
-      this.blacksmith.update(dt, this.state === "playing" ? moveDir : 0, this.width, this.state === "playing" && (this.input.heat || this.input.cool));
+      this.blacksmith.update(dt, moveDir, this.width, this.state === "playing" && (this.input.heat || this.input.cool));
+
+      // Functional collision detection for workshop obstacles
+      if (this.state === "playing") {
+        const bs = this.blacksmith;
+
+        // 1. Stationary charcoal block collisions (solid pushback)
+        if (this.charcoalBlocks) {
+          for (const b of this.charcoalBlocks) {
+            if (bs.y > b.y + 4 && bs.x > b.x - 14 && bs.x < b.x + b.w + 14) {
+              bs.x = bs.x < b.x + b.w * 0.5 ? b.x - 14 : b.x + b.w + 14;
+              bs.vx = 0;
+            }
+          }
+        }
+
+        // 2. Small fire vent collisions (updraft knock when erupting)
+        if (this.fireVents) {
+          for (let i = 0; i < this.fireVents.length; i++) {
+            const v = this.fireVents[i];
+            const ventActive = (Math.sin(this.elapsed * 3.2 + i * 2.1) + 1) * 0.5 > 0.52;
+            if (ventActive && bs.onGround && bs.x > v.x && bs.x < v.x + v.w && bs.y >= 480) {
+              bs.vy = -260;
+              bs.onGround = false;
+              this._spawnFloatingText(bs.x, bs.y - 86, "VENT UPDRAFT!", "#ffaa4d", 14);
+            }
+          }
+        }
+
+        // 3. Hard-level moving furnace barrier collisions (solid shield pushback)
+        if (this.level >= 2) {
+          const cx = this.width * 0.5;
+          const barrierOffset = Math.sin(this.elapsed * 2.2) * 38;
+          const barriers = [
+            { x: cx - 236, y: 330 + barrierOffset, w: 12, h: 82 },
+            { x: cx + 224, y: 330 - barrierOffset, w: 12, h: 82 },
+          ];
+          for (const bar of barriers) {
+            if (bs.x > bar.x - 14 && bs.x < bar.x + bar.w + 14 && bs.y > bar.y && bs.y - 60 < bar.y + bar.h) {
+              bs.x = bs.x < bar.x + bar.w * 0.5 ? bar.x - 14 : bar.x + bar.w + 14;
+              bs.vx = 0;
+            }
+          }
+        }
+      }
     }
 
     if (Math.random() < (this.state === "playing" ? 0.55 : 0.25)) {
@@ -905,7 +955,7 @@ class CinderforgeGame {
       ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffdf9e";
-      ctx.fillText("APPRENTICE ROOM · EASY LEVEL", cx, 239);
+      ctx.fillText("EMBER WORKSHOP · EASY LEVEL", cx, 239);
     } else {
       // Glowing thermal overhead & vertical pipes for the larger factory
       ctx.save();
@@ -985,8 +1035,8 @@ class CinderforgeGame {
       ctx.fillStyle = this.level >= 2 ? "#ff9e91" : "#ffd166";
       ctx.fillText(
         this.level >= 2
-          ? `DARK INDUSTRIAL CHAMBER · HARD LV ${this.level + 1}`
-          : `CINDERFORGE FACTORY · LEVEL ${this.level + 1}`,
+          ? `INFERNO FOUNDRY · HARD LV ${this.level + 1}`
+          : `IRONWORKS CHAMBER · MEDIUM LV ${this.level + 1}`,
         cx,
         239
       );
