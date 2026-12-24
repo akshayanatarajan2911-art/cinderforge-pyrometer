@@ -454,10 +454,11 @@ class BellowsMachine {
 }
 
 class PyrometerMachine {
-  constructor(x, y, label = "PYRO-1") {
+  constructor(x, y, label = "PYRO-1", maxTemp = 1050) {
     this.x = x;
     this.y = y;
     this.label = label;
+    this.maxTemp = maxTemp;
     this.stress = 0; // 0..1 fragility stress
     this.pulse = 0;
   }
@@ -465,7 +466,7 @@ class PyrometerMachine {
   update(dt, temp, targetCenter, targetWidth) {
     this.pulse += dt * 6;
     const distFromTarget = Math.abs(temp - targetCenter) - targetWidth * 0.5;
-    const extreme = temp > 1000 || temp < 180;
+    const extreme = temp > this.maxTemp || temp < 180;
     if (extreme || distFromTarget > 260) {
       this.stress = Math.min(1, this.stress + dt * 0.75);
     } else {
@@ -554,6 +555,8 @@ class PyrometerMachine {
     ctx.font = '700 8px "Cascadia Code", Consolas, monospace';
     ctx.fillStyle = unstable ? "#ff8c7a" : "#bfa391";
     ctx.fillText(this.label, 0, -59);
+    ctx.fillStyle = temp > this.maxTemp ? "#ff4d36" : "#9c8374";
+    ctx.fillText(`MAX ${this.maxTemp}°`, 0, 34);
 
     ctx.restore();
   }
