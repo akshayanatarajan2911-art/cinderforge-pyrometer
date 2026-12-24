@@ -28,6 +28,15 @@ class CinderforgeGame {
     this.exhaustBellows = new BellowsMachine(this.width - 182, 372, "exhaust");
     this.pyroLeft = new PyrometerMachine(258, 458, "PYRO-A");
     this.pyroRight = new PyrometerMachine(this.width - 258, 458, "PYRO-B");
+    this.movingPlatform = { x: 480, y: 292, w: 124, h: 12, dir: 1, minX: 295, maxX: 665, speed: 52 };
+    this.charcoalBlocks = [
+      { x: 205, y: 462, w: 36, h: 26 },
+      { x: 719, y: 462, w: 36, h: 26 },
+    ];
+    this.fireVents = [
+      { x: 356, y: 484, w: 38 },
+      { x: 566, y: 484, w: 38 },
+    ];
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
     this.settings = {
@@ -396,6 +405,19 @@ class CinderforgeGame {
     if (this.pyroLeft && this.pyroRight) {
       this.pyroLeft.update(dt, this.temp, this.targetCenter, this.targetWidth);
       this.pyroRight.update(dt, this.temp, this.targetCenter, this.targetWidth);
+    }
+
+    // Slow-moving steel platform oscillation
+    if (this.movingPlatform) {
+      const mp = this.movingPlatform;
+      mp.x += mp.dir * mp.speed * dt;
+      if (mp.x < mp.minX) {
+        mp.x = mp.minX;
+        mp.dir = 1;
+      } else if (mp.x > mp.maxX) {
+        mp.x = mp.maxX;
+        mp.dir = -1;
+      }
     }
 
     // Ambient embers even in menu/pause
@@ -885,6 +907,72 @@ class CinderforgeGame {
     ctx.fillRect(0, 488, w, h - 488);
     ctx.fillStyle = "#3a2820";
     ctx.fillRect(0, 488, w, 4);
+
+    // Stationary Charcoal Blocks
+    if (this.charcoalBlocks) {
+      for (const b of this.charcoalBlocks) {
+        ctx.fillStyle = "#1f1512";
+        ctx.strokeStyle = "#5a3222";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, b.h, 5);
+        ctx.fill();
+        ctx.stroke();
+        // Glowing ember crack inside charcoal block
+        ctx.strokeStyle = `rgba(255, 118, 38, ${0.45 + 0.35 * Math.sin(t * 4.5 + b.x)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(b.x + 7, b.y + 8);
+        ctx.lineTo(b.x + b.w * 0.5, b.y + 15);
+        ctx.lineTo(b.x + b.w - 8, b.y + 10);
+        ctx.stroke();
+      }
+    }
+
+    // Small Fire Vents on Workshop Floor
+    if (this.fireVents) {
+      for (let i = 0; i < this.fireVents.length; i++) {
+        const v = this.fireVents[i];
+        ctx.fillStyle = "#2b211e";
+        ctx.fillRect(v.x, v.y, v.w, 6);
+        const ventPhase = (Math.sin(t * 3.2 + i * 2.1) + 1) * 0.5;
+        if (ventPhase > 0.38) {
+          const vh = 14 + ventPhase * 22;
+          ctx.fillStyle = `rgba(255, 112, 32, ${0.45 + ventPhase * 0.35})`;
+          ctx.beginPath();
+          ctx.moveTo(v.x + 4, v.y);
+          ctx.quadraticCurveTo(v.x + v.w * 0.5, v.y - vh * 1.1, v.x + v.w - 4, v.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 228, 120, 0.7)";
+          ctx.beginPath();
+          ctx.moveTo(v.x + 11, v.y);
+          ctx.quadraticCurveTo(v.x + v.w * 0.5, v.y - vh * 0.7, v.x + v.w - 11, v.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    // Slow-Moving Metal Platform
+    if (this.movingPlatform) {
+      const mp = this.movingPlatform;
+      ctx.save();
+      ctx.fillStyle = "#332926";
+      ctx.strokeStyle = "#8a6856";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(mp.x - mp.w * 0.5, mp.y, mp.w, mp.h, 4);
+      ctx.fill();
+      ctx.stroke();
+      // Amber edge rivets
+      ctx.fillStyle = "#ffbe55";
+      ctx.beginPath();
+      ctx.arc(mp.x - mp.w * 0.5 + 10, mp.y + mp.h * 0.5, 2.2, 0, Math.PI * 2);
+      ctx.arc(mp.x + mp.w * 0.5 - 10, mp.y + mp.h * 0.5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   _drawPyrometerBar(ctx, w) {
