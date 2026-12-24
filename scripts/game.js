@@ -77,9 +77,63 @@ class CinderforgeGame {
   }
 
   _bindResize() {
-    // Internal canvas resolution stays 960x580 for crisp proportional scaling via CSS.
-    this.width = this.canvas.width;
-    this.height = this.canvas.height;
+    this.logicalWidth = 960;
+    this.logicalHeight = 580;
+    this.width = this.logicalWidth;
+    this.height = this.logicalHeight;
+
+    const resize = () => {
+      const parent = this.canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const aspect = this.logicalWidth / this.logicalHeight;
+      let displayW = rect.width;
+      let displayH = displayW / aspect;
+      if (displayH > rect.height) {
+        displayH = rect.height;
+        displayW = displayH * aspect;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.style.width = `${Math.floor(displayW)}px`;
+      this.canvas.style.height = `${Math.floor(displayH)}px`;
+      this.canvas.width = Math.max(1, Math.floor(displayW * dpr));
+      this.canvas.height = Math.max(1, Math.floor(displayH * dpr));
+
+      this.scaleX = this.canvas.width / this.logicalWidth;
+      this.scaleY = this.canvas.height / this.logicalHeight;
+    };
+
+    this._onResize = resize;
+    window.addEventListener("resize", resize);
+    if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
+      this._resizeObserver = new ResizeObserver(resize);
+      this._resizeObserver.observe(this.canvas.parentElement);
+    }
+
+    this._onVisibilityChange = () => {
+      if (!document.hidden) {
+        this.lastTime = performance.now();
+      }
+    };
+    document.addEventListener("visibilitychange", this._onVisibilityChange);
+
+    resize();
+  }
+
+  destroy() {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    window.removeEventListener("resize", this._onResize);
+    document.removeEventListener("visibilitychange", this._onVisibilityChange);
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
   }
 
   start() {
@@ -447,6 +501,7 @@ class CinderforgeGame {
     const h = this.height;
 
     ctx.save();
+    ctx.setTransform(this.scaleX || 1, 0, 0, this.scaleY || 1, 0, 0);
     if (this.shakeTime > 0) {
       const mag = this.shakePower * (this.shakeTime / 0.25);
       ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
