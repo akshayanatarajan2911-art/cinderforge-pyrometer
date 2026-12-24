@@ -21,7 +21,9 @@ class CinderforgeGame {
     this.height = canvas.height;
 
     this.state = "menu"; // "menu" | "playing" | "paused" | "gameover"
-    this.input = { heat: false, cool: false };
+    this.input = { heat: false, cool: false, left: false, right: false };
+
+    this.blacksmith = new Blacksmith(315, 488);
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
     this.settings = {
@@ -193,10 +195,24 @@ class CinderforgeGame {
     this.input.cool = active;
   }
 
+  setMoveLeft(active) {
+    this.input.left = active;
+  }
+
+  setMoveRight(active) {
+    this.input.right = active;
+  }
+
+  jumpBlacksmith() {
+    if (this.state !== "playing") return;
+    this.blacksmith.jump();
+  }
+
   triggerStrike() {
     if (this.state !== "playing") return;
     this.audio.unlock();
     this.actions += 1;
+    this.blacksmith.triggerInteract(0.45);
     if (this.temper >= 0.8) {
       this._completeIngot(true);
     } else {
@@ -347,6 +363,11 @@ class CinderforgeGame {
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt);
 
     // Ambient embers even in menu/pause
+    const moveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    if (this.blacksmith) {
+      this.blacksmith.update(dt, this.state === "playing" ? moveDir : 0, this.width, this.state === "playing" && (this.input.heat || this.input.cool));
+    }
+
     if (Math.random() < (this.state === "playing" ? 0.55 : 0.25)) {
       const ex = this.width * 0.5 + (Math.random() - 0.5) * 260;
       const ey = 420 + Math.random() * 20;
@@ -538,6 +559,9 @@ class CinderforgeGame {
 
     // Draw Forge Hearth & Anvil
     this._drawForgeScene(ctx, w, h);
+
+    // Draw Blacksmith Character
+    if (this.blacksmith) this.blacksmith.draw(ctx);
 
     // Shockwaves & Particles
     for (const s of this.shockwaves) s.draw(ctx);

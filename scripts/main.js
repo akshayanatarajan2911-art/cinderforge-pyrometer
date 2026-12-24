@@ -178,6 +178,12 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (code === "KeyS" || code === "ArrowDown") {
       game.setCoolInput(true);
       btnCool.classList.add("active");
+    } else if (code === "KeyA" || code === "ArrowLeft") {
+      game.setMoveLeft(true);
+    } else if (code === "KeyD" || code === "ArrowRight") {
+      game.setMoveRight(true);
+    } else if (code === "KeyJ" || code === "ShiftLeft" || code === "ShiftRight") {
+      game.jumpBlacksmith();
     } else if (code === "KeyF" || code === "Enter") {
       if (game.state === "menu" || game.state === "gameover") {
         game.start();
@@ -200,6 +206,10 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (code === "KeyS" || code === "ArrowDown") {
       game.setCoolInput(false);
       btnCool.classList.remove("active");
+    } else if (code === "KeyA" || code === "ArrowLeft") {
+      game.setMoveLeft(false);
+    } else if (code === "KeyD" || code === "ArrowRight") {
+      game.setMoveRight(false);
     }
   });
 });

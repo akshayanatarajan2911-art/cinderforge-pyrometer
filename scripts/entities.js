@@ -1,5 +1,5 @@
 /**
- * Visual entities & particle classes for Cinderforge Pyrometer.
+ * Visual entities, particle classes, and Blacksmith character for Cinderforge Pyrometer.
  */
 class Particle {
   constructor(x, y, vx, vy, size, life, color, kind = "ember") {
@@ -131,5 +131,183 @@ class FloatingText {
 
   get alive() {
     return this.life > 0;
+  }
+}
+
+class Blacksmith {
+  constructor(x, groundY) {
+    this.x = x;
+    this.y = groundY;
+    this.groundY = groundY;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = 1; // 1 right, -1 left
+    this.onGround = true;
+    this.animState = "idle"; // "idle" | "walking" | "jumping" | "falling" | "interacting"
+    this.animTime = 0;
+    this.interactTimer = 0;
+  }
+
+  triggerInteract(duration = 0.36) {
+    this.interactTimer = Math.max(this.interactTimer, duration);
+  }
+
+  jump() {
+    if (this.onGround) {
+      this.vy = -420;
+      this.onGround = false;
+      this.animState = "jumping";
+    }
+  }
+
+  update(dt, moveDir, worldWidth, isWorking = false) {
+    this.animTime += dt;
+
+    const speed = 220;
+    this.vx = moveDir * speed;
+    if (moveDir !== 0) {
+      this.facing = moveDir > 0 ? 1 : -1;
+    }
+
+    this.x = Math.max(48, Math.min(worldWidth - 48, this.x + this.vx * dt));
+
+    // Gravity & floor collision
+    if (!this.onGround) {
+      this.vy += 1080 * dt;
+      this.y += this.vy * dt;
+      if (this.y >= this.groundY) {
+        this.y = this.groundY;
+        this.vy = 0;
+        this.onGround = true;
+      }
+    }
+
+    if (this.interactTimer > 0) {
+      this.interactTimer = Math.max(0, this.interactTimer - dt);
+    }
+
+    // Animation state priority
+    if (!this.onGround) {
+      this.animState = this.vy < 0 ? "jumping" : "falling";
+    } else if (this.interactTimer > 0 || isWorking) {
+      this.animState = "interacting";
+    } else if (Math.abs(this.vx) > 5) {
+      this.animState = "walking";
+    } else {
+      this.animState = "idle";
+    }
+  }
+
+  draw(ctx) {
+    const t = this.animTime;
+    const isWalk = this.animState === "walking";
+    const isJump = this.animState === "jumping";
+    const isFall = this.animState === "falling";
+    const isInteract = this.animState === "interacting";
+
+    const walkCycle = isWalk ? Math.sin(t * 13) : 0;
+    const bob = isWalk ? Math.abs(Math.cos(t * 13)) * -3.5 : Math.sin(t * 3.5) * 1.2;
+    const armSwing = isInteract
+      ? -1.15 + Math.sin(t * 24) * 1.05
+      : isJump
+      ? -0.95
+      : isFall
+      ? -0.45
+      : walkCycle * 0.45;
+
+    ctx.save();
+    ctx.translate(this.x, this.y + bob);
+    ctx.scale(this.facing, 1);
+
+    // Ground shadow
+    if (this.onGround) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+      ctx.beginPath();
+      ctx.ellipse(0, 2 - bob, 20, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Legs (with walking / jumping / falling poses)
+    const legA = isJump ? -0.35 : isFall ? 0.3 : walkCycle * 0.52;
+    const legB = isJump ? 0.45 : isFall ? -0.22 : -walkCycle * 0.52;
+
+    const drawLeg = (angle, color) => {
+      ctx.save();
+      ctx.translate(0, -24);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(-5.5, 0, 11, 24, 4);
+      ctx.fill();
+      ctx.fillStyle = "#1b1412";
+      ctx.beginPath();
+      ctx.roundRect(-6, 19, 14, 7, 3);
+      ctx.fill();
+      ctx.restore();
+    };
+    drawLeg(legB, "#2d2420");
+    drawLeg(legA, "#3d302a");
+
+    // Torso & Leather Blacksmith Apron
+    ctx.fillStyle = "#5c392b";
+    ctx.beginPath();
+    ctx.roundRect(-14, -56, 28, 34, 7);
+    ctx.fill();
+
+    // Apron front
+    ctx.fillStyle = "#7a4428";
+    ctx.beginPath();
+    ctx.roundRect(-11, -50, 22, 32, 4);
+    ctx.fill();
+    ctx.fillStyle = "#2b1d18";
+    ctx.fillRect(-14, -36, 28, 5);
+
+    // Head
+    ctx.fillStyle = "#e0a984";
+    ctx.beginPath();
+    ctx.arc(0, -68, 12.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Beard
+    ctx.fillStyle = "#2f2018";
+    ctx.beginPath();
+    ctx.arc(2, -64, 11, 0.1, Math.PI - 0.1);
+    ctx.fill();
+
+    // Headband / goggles
+    ctx.fillStyle = "#8a2e1b";
+    ctx.fillRect(-12.5, -75, 25, 5);
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.arc(5, -72.5, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye
+    ctx.fillStyle = "#1d1410";
+    ctx.beginPath();
+    ctx.arc(5.5, -67, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Front Arm & Forge Hammer
+    ctx.save();
+    ctx.translate(4, -50);
+    ctx.rotate(armSwing);
+    ctx.fillStyle = "#d99f79";
+    ctx.beginPath();
+    ctx.roundRect(-4.5, 0, 9, 24, 4);
+    ctx.fill();
+
+    ctx.fillStyle = "#6e472b";
+    ctx.fillRect(-2, 18, 4, 24);
+    ctx.fillStyle = "#524b48";
+    ctx.strokeStyle = "#8f837e";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(-9, 36, 18, 10, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
   }
 }
