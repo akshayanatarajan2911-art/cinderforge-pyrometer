@@ -975,6 +975,43 @@ class CinderforgeGame {
           ctx.lineWidth = 1.5;
           ctx.strokeRect(zx, 488, 160, 10);
         }
+
+        // Moving furnace blast barriers
+        const barrierOffset = Math.sin(t * 2.2) * 38;
+        ctx.fillStyle = "#2b1d19";
+        ctx.strokeStyle = "#ff6b2b";
+        ctx.lineWidth = 2;
+        ctx.fillRect(cx - 236, 330 + barrierOffset, 12, 82);
+        ctx.strokeRect(cx - 236, 330 + barrierOffset, 12, 82);
+        ctx.fillRect(cx + 224, 330 - barrierOffset, 12, 82);
+        ctx.strokeRect(cx + 224, 330 - barrierOffset, 12, 82);
+
+        // Collapsing metal platforms (shake then drop on cycle)
+        for (const [idx, px] of [[0, 210], [1, w - 306]]) {
+          const phase = (t * 0.7 + idx * 0.5) % 1;
+          const shake = phase > 0.55 && phase < 0.75 ? Math.sin(t * 50) * 3 : 0;
+          const drop = phase >= 0.75 ? (phase - 0.75) * 140 : 0;
+          ctx.save();
+          ctx.globalAlpha = phase >= 0.85 ? 0.35 : 1;
+          ctx.fillStyle = "#3a2e2a";
+          ctx.strokeStyle = phase > 0.55 ? "#ff5b47" : "#8c6d5a";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(px + shake, 312 + drop, 96, 10, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Disappearing glowing pathway segments
+        const pathAlpha = Math.max(0.12, Math.sin(t * 2.4) * 0.5 + 0.5);
+        ctx.save();
+        ctx.globalAlpha = pathAlpha;
+        ctx.fillStyle = "#ff9f43";
+        for (const sx of [310, 440, 570]) {
+          ctx.fillRect(sx, 486, 76, 5);
+        }
+        ctx.restore();
       }
     }
 
