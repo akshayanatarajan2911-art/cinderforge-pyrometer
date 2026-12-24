@@ -911,16 +911,59 @@ class CinderforgeGame {
 
       // Factory badge
       ctx.fillStyle = "#221815";
-      ctx.strokeStyle = "#ff9f43";
+      ctx.strokeStyle = this.level >= 2 ? "#ff4d36" : "#ff9f43";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(cx - 135, 224, 270, 22, 6);
+      ctx.roundRect(cx - 145, 224, 290, 22, 6);
       ctx.fill();
       ctx.stroke();
       ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ffd166";
-      ctx.fillText(`CINDERFORGE FACTORY · LEVEL ${this.level + 1}`, cx, 239);
+      ctx.fillStyle = this.level >= 2 ? "#ff9e91" : "#ffd166";
+      ctx.fillText(
+        this.level >= 2
+          ? `DARK INDUSTRIAL CHAMBER · HARD LV ${this.level + 1}`
+          : `CINDERFORGE FACTORY · LEVEL ${this.level + 1}`,
+        cx,
+        239
+      );
+
+      // Hard-level dark industrial enhancements
+      if (this.level >= 2) {
+        // Massive molten background exhaust stacks
+        ctx.fillStyle = "#120a09";
+        ctx.fillRect(cx - 210, 0, 56, 250);
+        ctx.fillRect(cx + 154, 0, 56, 250);
+        const moltenAlpha = 0.28 + 0.18 * Math.sin(t * 3.8);
+        ctx.fillStyle = `rgba(255, 62, 24, ${moltenAlpha})`;
+        ctx.fillRect(cx - 190, 0, 16, 250);
+        ctx.fillRect(cx + 174, 0, 16, 250);
+
+        // Suspended overhead crane / iron cauldron
+        ctx.strokeStyle = "#5c4a42";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, 128);
+        ctx.stroke();
+        ctx.fillStyle = "#241916";
+        ctx.strokeStyle = "#ff5b36";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 32, 128, 64, 30, [4, 4, 14, 14]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Dangerous red-hot charcoal hazard zones on the floor
+        for (const zx of [28, w - 188]) {
+          const zGlow = 0.35 + 0.25 * Math.sin(t * 6.5 + zx);
+          ctx.fillStyle = `rgba(255, 56, 24, ${zGlow})`;
+          ctx.fillRect(zx, 488, 160, 10);
+          ctx.strokeStyle = "#ffbe3b";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(zx, 488, 160, 10);
+        }
+      }
     }
 
     // Inner Hearth Cavity
