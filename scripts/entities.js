@@ -355,3 +355,100 @@ class Blacksmith {
     ctx.restore();
   }
 }
+
+class BellowsMachine {
+  constructor(x, y, type = "intake") {
+    this.x = x;
+    this.y = y;
+    this.type = type; // "intake" (heat airflow) | "exhaust" (cool airflow)
+    this.airflow = 0; // 0..1
+    this.phase = 0;
+    this.active = false;
+    this.playerNear = false;
+  }
+
+  update(dt, isActive, playerX) {
+    this.active = isActive;
+    this.playerNear = Math.abs(playerX - (this.x + 64)) < 95;
+
+    if (isActive) {
+      this.airflow = Math.min(1, this.airflow + dt * 2.6);
+      this.phase += dt * 13;
+    } else {
+      this.airflow = Math.max(0, this.airflow - dt * 1.4);
+      this.phase *= 0.92;
+    }
+  }
+
+  draw(ctx) {
+    const isHeat = this.type === "intake";
+    const squeeze = this.active ? Math.sin(this.phase) * 9 + 9 : this.airflow * 6;
+    const accent = isHeat ? "#ff8c33" : "#56c2e8";
+
+    ctx.save();
+
+    // Wooden frame base
+    ctx.fillStyle = "#2b1d17";
+    ctx.fillRect(this.x - 4, this.y + 42, 136, 12);
+
+    // Pleated leather bag
+    ctx.fillStyle = isHeat ? "#593324" : "#2b424d";
+    ctx.strokeStyle = this.active ? accent : (isHeat ? "#8c5c46" : "#4f7a8f");
+    ctx.lineWidth = this.active ? 2.8 : 2;
+    ctx.beginPath();
+    ctx.roundRect(this.x, this.y + squeeze * 0.45, 128, 46 - squeeze * 0.45, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Leather folds
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.lineWidth = 2;
+    for (let i = 1; i <= 3; i++) {
+      const fx = this.x + i * 32;
+      ctx.beginPath();
+      ctx.moveTo(fx, this.y + 4 + squeeze * 0.45);
+      ctx.lineTo(fx, this.y + 42);
+      ctx.stroke();
+    }
+
+    // Iron nozzle duct toward central kiln
+    ctx.fillStyle = this.active ? accent : "#6b5d56";
+    if (isHeat) {
+      ctx.fillRect(this.x + 128, this.y + 18, 74, 12);
+    } else {
+      ctx.fillRect(this.x - 74, this.y + 18, 74, 12);
+    }
+
+    // Compact Airflow gauge bar above machine
+    const gw = 92;
+    const gx = this.x + 18;
+    const gy = this.y - 18;
+    ctx.fillStyle = "rgba(18, 12, 10, 0.85)";
+    ctx.strokeStyle = "#4d352c";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, gw, 10, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    if (this.airflow > 0.02) {
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.roundRect(gx + 2, gy + 2, Math.max(4, (gw - 4) * this.airflow), 6, 3);
+      ctx.fill();
+    }
+
+    ctx.font = '700 9px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.fillStyle = this.playerNear || this.active ? "#ffe8a3" : "#b89c8a";
+    ctx.fillText(
+      isHeat
+        ? (this.playerNear ? "AIRFLOW [W/SPACE]" : `AIRFLOW ${Math.round(this.airflow * 100)}%`)
+        : (this.playerNear ? "VENT [S/↓]" : `COOLING ${Math.round(this.airflow * 100)}%`),
+      gx + gw * 0.5,
+      gy - 5
+    );
+
+    ctx.restore();
+  }
+}

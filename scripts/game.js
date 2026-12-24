@@ -24,6 +24,8 @@ class CinderforgeGame {
     this.input = { heat: false, cool: false, left: false, right: false };
 
     this.blacksmith = new Blacksmith(315, 488);
+    this.intakeBellows = new BellowsMachine(54, 372, "intake");
+    this.exhaustBellows = new BellowsMachine(this.width - 182, 372, "exhaust");
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
     this.settings = {
@@ -362,6 +364,13 @@ class CinderforgeGame {
     if (this.hammerFlash > 0) this.hammerFlash = Math.max(0, this.hammerFlash - dt);
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt);
 
+    // Update interactive bellows machines
+    if (this.intakeBellows && this.exhaustBellows) {
+      const px = this.blacksmith ? this.blacksmith.x : 315;
+      this.intakeBellows.update(dt, this.state === "playing" && this.input.heat, px);
+      this.exhaustBellows.update(dt, this.state === "playing" && this.input.cool, px);
+    }
+
     // Ambient embers even in menu/pause
     const moveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
     if (this.blacksmith) {
@@ -422,10 +431,12 @@ class CinderforgeGame {
       if (this.draftActive > 0) this.draftActive -= dt;
     }
 
-    // Temperature physics
+    // Temperature physics influenced by interactive bellows airflow
+    const intakeAir = this.intakeBellows ? this.intakeBellows.airflow : (this.input.heat ? 1 : 0);
+    const exhaustAir = this.exhaustBellows ? this.exhaustBellows.airflow : (this.input.cool ? 1 : 0);
     const ambientCool = -82;
-    const bellowsForce = this.input.heat ? 460 : 0;
-    const steamForce = this.input.cool ? -430 : 0;
+    const bellowsForce = intakeAir * 480;
+    const steamForce = -exhaustAir * 450;
     const draftForce = this.draftActive > 0 ? this.draftDir * 115 : 0;
 
     const accel = ambientCool + bellowsForce + steamForce + draftForce;
@@ -761,31 +772,9 @@ class CinderforgeGame {
       ctx.fill();
     }
 
-    // Animated Leather Bellows connecting Bellows Room to Hearth
-    const pumpOffset = this.input.heat ? Math.sin(this.bellowsPhase) * 9 + 9 : 0;
-    ctx.save();
-    ctx.fillStyle = "#543225";
-    ctx.strokeStyle = "#8a5c46";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(54, 372 + pumpOffset * 0.45, 128, 48 - pumpOffset * 0.45, 10);
-    ctx.fill();
-    ctx.stroke();
-    // Iron nozzle duct
-    ctx.fillStyle = "#6b5d56";
-    ctx.fillRect(182, 390, 74, 12);
-    ctx.restore();
-
-    // Right Steam Pipe visual
-    ctx.save();
-    ctx.fillStyle = this.input.cool ? "#3b768c" : "#3b3532";
-    ctx.strokeStyle = this.input.cool ? "#76d7f7" : "#5e534e";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(cx + 158, 345, 76, 20, 6);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Interactive Bellows Machines (drawn on top of furnace ducts)
+    if (this.intakeBellows) this.intakeBellows.draw(ctx);
+    if (this.exhaustBellows) this.exhaustBellows.draw(ctx);
 
     // Anvil Pedestal
     ctx.fillStyle = "#2b2523";
