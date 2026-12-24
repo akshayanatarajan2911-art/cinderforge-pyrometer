@@ -38,6 +38,8 @@ class CinderforgeGame {
       { x: 356, y: 484, w: 38 },
       { x: 566, y: 484, w: 38 },
     ];
+    this.charcoalDrafts = [];
+    this.draftCooldown = 0;
 
     this.bestScore = Number(localStorage.getItem("cinderforge_best") || 0);
     this.mediumUnlocked = localStorage.getItem("cinderforge_medium_unlocked") === "1";
@@ -476,6 +478,34 @@ class CinderforgeGame {
         mp.dir = -1;
       }
     }
+
+    // Animated charcoal draft hazard zones moving through the workshop
+    if (this.draftCooldown > 0) this.draftCooldown = Math.max(0, this.draftCooldown - dt);
+    if (this.state === "playing" && this.level >= 1 && this.charcoalDrafts.length < 2 && Math.random() < dt * 0.28) {
+      const fromLeft = Math.random() < 0.5;
+      this.charcoalDrafts.push({
+        x: fromLeft ? -70 : this.width + 70,
+        y: 452,
+        w: 96,
+        h: 36,
+        vx: (fromLeft ? 1 : -1) * (105 + this.level * 18),
+      });
+    }
+    this.charcoalDrafts = this.charcoalDrafts.filter((d) => {
+      d.x += d.vx * dt;
+      // Check player collision with moving draft zone
+      if (
+        this.state === "playing" &&
+        this.draftCooldown <= 0 &&
+        this.blacksmith &&
+        Math.abs(this.blacksmith.x - d.x) < d.w * 0.45 &&
+        this.blacksmith.y > d.y - 10
+      ) {
+        this.draftCooldown = 1.8;
+        this._shatterCrucible("CHARCOAL DRAFT!");
+      }
+      return d.x > -120 && d.x < this.width + 120;
+    });
 
     // Ambient embers even in menu/pause
     const moveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
@@ -1184,6 +1214,25 @@ class CinderforgeGame {
         ctx.stroke();
       }
       ctx.restore();
+    }
+
+    // Moving dangerous charcoal draft zones (jump over to avoid)
+    if (this.charcoalDrafts) {
+      for (const d of this.charcoalDrafts) {
+        ctx.save();
+        const grad = ctx.createRadialGradient(d.x, d.y + 18, 6, d.x, d.y + 18, d.w * 0.65);
+        grad.addColorStop(0, "rgba(255, 92, 32, 0.65)");
+        grad.addColorStop(0.65, "rgba(140, 28, 12, 0.45)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(d.x, d.y + 18, d.w * 0.6, d.h * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 190, 85, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // Slow-Moving Metal Platform
