@@ -868,6 +868,33 @@ class CinderforgeGame {
         ctx.stroke();
       }
 
+      // Rotating iron machinery gears flanking the factory
+      const drawGear = (gx, gy, r, teeth, speed) => {
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(t * speed);
+        ctx.fillStyle = "#29201d";
+        ctx.strokeStyle = "#6e564a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        for (let i = 0; i < teeth; i++) {
+          ctx.rotate((Math.PI * 2) / teeth);
+          ctx.fillRect(-4, -r - 7, 8, 9);
+        }
+        ctx.fillStyle = "#16100e";
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+      drawGear(96, 178, 28, 8, 0.9);
+      drawGear(148, 178, 20, 6, -1.25);
+      drawGear(w - 96, 178, 28, 8, -0.9);
+      drawGear(w - 148, 178, 20, 6, 1.25);
+
       // Factory badge
       ctx.fillStyle = "#221815";
       ctx.strokeStyle = "#ff9f43";
@@ -1034,6 +1061,22 @@ class CinderforgeGame {
           ctx.fill();
         }
       }
+    }
+
+    // Visible charcoal draft wind streaks during active gusts
+    if (this.draftActive > 0) {
+      ctx.save();
+      ctx.strokeStyle = this.draftDir > 0 ? "rgba(255, 165, 70, 0.45)" : "rgba(116, 212, 247, 0.45)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 6; i++) {
+        const sy = 270 + i * 36;
+        const sx = ((t * 320 * this.draftDir + i * 190) % w + w) % w;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 56 * this.draftDir, sy);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // Slow-Moving Metal Platform
