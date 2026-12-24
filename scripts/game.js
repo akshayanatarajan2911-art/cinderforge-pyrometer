@@ -1242,5 +1242,13 @@ class CinderforgeGame {
       w * 0.5,
       barY + barH + 18
     );
+
+    // Gravity rotation countdown indicator (rotates 90° CW every 5th action)
+    const mod = this.actions % 5;
+    const deg = Math.round(((this.gravityAngle * 180) / Math.PI) % 360);
+    ctx.font = '700 11px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = "right";
+    ctx.fillStyle = mod === 4 ? "#ff9f43" : "#74d4f7";
+    ctx.fillText(`GRAVITY ${deg}° ↻  (${mod}/5)`, w - 24, barY + 12);
   }
 }
