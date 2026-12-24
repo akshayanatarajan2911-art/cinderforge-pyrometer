@@ -816,7 +816,7 @@ class CinderforgeGame {
     ctx.fill();
     ctx.stroke();
 
-    // Easy-level workshop room sign
+    // Easy-level workshop room sign / Medium+ Factory layer
     if (this.level === 0) {
       ctx.fillStyle = "#2b1d17";
       ctx.strokeStyle = "#7a533c";
@@ -829,6 +829,57 @@ class CinderforgeGame {
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffdf9e";
       ctx.fillText("APPRENTICE ROOM · EASY LEVEL", cx, 239);
+    } else {
+      // Glowing thermal overhead & vertical pipes for the larger factory
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, ${Math.round(110 + heat * 100)}, 36, ${0.42 + heat * 0.35})`;
+      ctx.shadowColor = "#ff7b29";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(0, 148);
+      ctx.lineTo(w, 148);
+      ctx.moveTo(222, 148);
+      ctx.lineTo(222, 290);
+      ctx.moveTo(w - 222, 148);
+      ctx.lineTo(w - 222, 290);
+      ctx.stroke();
+      ctx.restore();
+
+      // Suspended chain-hung metal side platforms
+      for (const px of [120, w - 240]) {
+        ctx.strokeStyle = "#594b45";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(px + 12, 0);
+        ctx.lineTo(px + 12, 256);
+        ctx.moveTo(px + 108, 0);
+        ctx.lineTo(px + 108, 256);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#2b2320";
+        ctx.strokeStyle = "#7d6050";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(px, 256, 120, 12, 3);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Factory badge
+      ctx.fillStyle = "#221815";
+      ctx.strokeStyle = "#ff9f43";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(cx - 135, 224, 270, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '700 10px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd166";
+      ctx.fillText(`CINDERFORGE FACTORY · LEVEL ${this.level + 1}`, cx, 239);
     }
 
     // Inner Hearth Cavity
