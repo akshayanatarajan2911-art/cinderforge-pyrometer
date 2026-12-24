@@ -54,6 +54,8 @@ class CinderforgeGame {
     this.ingotsForged = 0;
     this.level = 0;
     this.actions = 0;
+    this.gravityAngle = 0;
+    this.displayAngle = 0;
     this.playTime = 0;
     this.highestAlloy = ALLOYS[0].name;
 
@@ -181,11 +183,27 @@ class CinderforgeGame {
     this._syncHUD();
   }
 
+  _recordAction() {
+    this.actions += 1;
+    if (this.actions % 5 === 0) {
+      this.gravityAngle += Math.PI / 2;
+      this._addShake(0.2, 8);
+      this._spawnFloatingText(
+        this.width * 0.5,
+        215,
+        "GRAVITY ROTATED 90° ↻",
+        "#74d4f7",
+        24
+      );
+      this.shockwaves.push(new Shockwave(this.width * 0.5, this.height * 0.5, 260, "#74d4f7"));
+    }
+  }
+
   setHeatInput(active) {
     if (this.state !== "playing") return;
     if (active && !this.input.heat) {
       this.audio.unlock();
-      this.actions += 1;
+      this._recordAction();
     }
     this.input.heat = active;
   }
@@ -194,7 +212,7 @@ class CinderforgeGame {
     if (this.state !== "playing") return;
     if (active && !this.input.cool) {
       this.audio.unlock();
-      this.actions += 1;
+      this._recordAction();
     }
     this.input.cool = active;
   }
@@ -215,7 +233,7 @@ class CinderforgeGame {
   triggerStrike() {
     if (this.state !== "playing") return;
     this.audio.unlock();
-    this.actions += 1;
+    this._recordAction();
     this.blacksmith.triggerInteract(0.45);
     if (this.temper >= 0.8) {
       this._completeIngot(true);
@@ -365,6 +383,9 @@ class CinderforgeGame {
     if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
     if (this.hammerFlash > 0) this.hammerFlash = Math.max(0, this.hammerFlash - dt);
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt);
+
+    // Smooth gravity rotation interpolation
+    this.displayAngle += (this.gravityAngle - this.displayAngle) * Math.min(1, dt * 6.5);
 
     // Update interactive bellows machines
     if (this.intakeBellows && this.exhaustBellows) {
@@ -581,11 +602,19 @@ class CinderforgeGame {
     ctx.fillStyle = glowGrad;
     ctx.fillRect(0, 0, w, h);
 
+    // Apply smooth 90-degree clockwise gravity rotation to the workshop scene
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.5);
+    ctx.rotate(this.displayAngle);
+    ctx.translate(-w * 0.5, -h * 0.5);
+
     // Draw Forge Hearth & Anvil
     this._drawForgeScene(ctx, w, h);
 
     // Draw Blacksmith Character
     if (this.blacksmith) this.blacksmith.draw(ctx);
+
+    ctx.restore();
 
     // Shockwaves & Particles
     for (const s of this.shockwaves) s.draw(ctx);
