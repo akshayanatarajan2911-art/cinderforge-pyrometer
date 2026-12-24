@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="gFlame" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#d93218"/>
+      <stop offset="50%" stop-color="#ff7426"/>
+      <stop offset="100%" stop-color="#ffdf6e"/>
+    </linearGradient>
+    <linearGradient id="gRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c5646"/>
+      <stop offset="100%" stop-color="#2e1f1a"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="58" fill="#1c120f" stroke="url(#gRing)" stroke-width="6"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#ff6b2b" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M64 18 C74 36, 92 48, 92 70 C92 86, 80 98, 64 98 C48 98, 36 86, 36 70 C36 56, 46 46, 51 36 C54 44, 58 46, 60 40 C62 33, 62 25, 64 18 Z" fill="url(#gFlame)"/>
+  <path d="M44 92 L84 92 L88 100 L40 100 Z" fill="#9a8275"/>
+  <circle cx="64" cy="70" r="10" fill="#fff3c4"/>
+</svg>

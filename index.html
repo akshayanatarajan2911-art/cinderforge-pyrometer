@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Cinderforge Pyrometer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar" aria-label="Game Status">
+      <div class="brand">
+        <img src="assets/images/forge-crest.svg" alt="" class="brand-icon" width="28" height="28" />
+        <div>
+          <h1 class="brand-title">Cinderforge</h1>
+          <span class="brand-sub">Pyrometer</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="hud-score">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Best</span>
+          <span class="stat-value" id="hud-best">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Alloy</span>
+          <span class="stat-value" id="hud-alloy">Iron</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Combo</span>
+          <span class="stat-value" id="hud-combo">x1</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Crucibles</span>
+          <span class="stat-value lives" id="hud-lives">●●●</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          🔊
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game">
+          ⏸
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="960" height="580" aria-label="Cinderforge Pyrometer Game Canvas"></canvas>
+
+      <!-- Title / Start Overlay -->
+      <div class="overlay" id="overlay-start">
+        <div class="overlay-card">
+          <img src="assets/images/forge-crest.svg" alt="Cinderforge Crest" class="overlay-crest" width="64" height="64" />
+          <h2>Cinderforge Pyrometer</h2>
+          <p class="overlay-desc">
+            Keep the molten ingot inside the glowing <strong>target zone</strong> to temper it.
+            Don’t let it freeze at <code>0°C</code> or melt down at <code>1200°C</code>.
+          </p>
+          <div class="controls-grid">
+            <div><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd><span>Pump Bellows (Heat)</span></div>
+            <div><kbd>S</kbd> / <kbd>↓</kbd><span>Steam Vent (Cool)</span></div>
+            <div><kbd>F</kbd> / <kbd>Enter</kbd><span>Strike at 80%+ (Bonus)</span></div>
+            <div><kbd>P</kbd> / <kbd>M</kbd><span>Pause / Mute</span></div>
+          </div>
+          <button id="btn-start" class="primary-btn" type="button">Ignite the Forge</button>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="overlay-pause">
+        <div class="overlay-card">
+          <h2>Forge Banked</h2>
+          <p class="overlay-desc">The embers wait on your command.</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn" type="button">Resume</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">Restart</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="overlay hidden" id="overlay-gameover">
+        <div class="overlay-card">
+          <h2>Crucible Shattered</h2>
+          <div class="summary-grid">
+            <div><span class="summary-label">Final Score</span><strong id="final-score">0</strong></div>
+            <div><span class="summary-label">Best Score</span><strong id="final-best">0</strong></div>
+            <div><span class="summary-label">Ingots Forged</span><strong id="final-ingots">0</strong></div>
+            <div><span class="summary-label">Highest Alloy</span><strong id="final-alloy">Iron</strong></div>
+          </div>
+          <button id="btn-restart" class="primary-btn" type="button">Reforge</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="touch-controls" aria-label="Touch Controls">
+      <button id="btn-cool" class="ctrl-btn cool" type="button">
+        ❄ Vent Steam <small>(Hold S / ↓)</small>
+      </button>
+      <button id="btn-strike" class="ctrl-btn strike" type="button">
+        ⚒ Strike <small>(F / Enter)</small>
+      </button>
+      <button id="btn-heat" class="ctrl-btn heat" type="button">
+        🔥 Pump Bellows <small>(Hold Space / W)</small>
+      </button>
+    </footer>
+  </div>
+
+  <script src="scripts/audio.js"></script>
+  <script src="scripts/entities.js"></script>
+  <script src="scripts/game.js"></script>
+  <script src="scripts/main.js"></script>
+</body>
+</html>
