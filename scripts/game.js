@@ -163,6 +163,7 @@ class CinderforgeGame {
 
   start() {
     this.audio.unlock();
+    if (this.audio.startAmbientMusic) this.audio.startAmbientMusic();
     this._resetState();
     this.state = "playing";
     this.ui.onStateChange(this.state);
@@ -224,6 +225,7 @@ class CinderforgeGame {
       this._spawnBurst(this.width * 0.5, 460, 18, "ember", ["#ff6b2b", "#ffbe3b", "#74d4f7"]);
 
       this._addShake(0.2, 8);
+      if (this.audio.playGravityShift) this.audio.playGravityShift();
       this._spawnFloatingText(
         this.width * 0.5,
         215,

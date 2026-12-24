@@ -173,4 +173,47 @@ class ForgeAudio {
     osc.start(now);
     osc.stop(now + 0.4);
   }
+
+  playGravityShift() {
+    if (this.muted || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(640, now + 0.32);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.4);
+  }
+
+  startAmbientMusic() {
+    if (this.muted || !this.ctx || this._ambientStarted) return;
+    this._ambientStarted = true;
+    const now = this.ctx.currentTime;
+
+    // Warm low furnace drone pad
+    const drone = this.ctx.createOscillator();
+    drone.type = "triangle";
+    drone.frequency.setValueAtTime(65.41, now); // C2
+
+    const droneGain = this.ctx.createGain();
+    droneGain.gain.setValueAtTime(0.025, now);
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(180, now);
+
+    drone.connect(filter);
+    filter.connect(droneGain);
+    droneGain.connect(this.ctx.destination);
+    drone.start(now);
+    this._droneGain = droneGain;
+  }
 }
