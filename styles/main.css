@@ -115,6 +115,48 @@ body {
   letter-spacing: 0.12em;
 }
 
+.stat-health {
+  min-width: 108px;
+}
+
+.health-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.health-bar {
+  width: 60px;
+  height: 9px;
+  background: #2b1d19;
+  border: 1px solid #53382e;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.health-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff4d36 0%, #ff8a2b 60%, #ffcf4d 100%);
+  transition: width 0.2s ease;
+}
+
+.health-text {
+  font-size: 0.85rem;
+}
+
+.temp-val.cold {
+  color: var(--accent-steam);
+}
+
+.temp-val.hot {
+  color: var(--accent-gold);
+}
+
+.temp-val.danger {
+  color: var(--accent-danger);
+}
+
 .hud-actions {
   display: flex;
   gap: 6px;

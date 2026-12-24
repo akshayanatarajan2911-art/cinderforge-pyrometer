@@ -44,8 +44,11 @@ class CinderforgeGame {
     this.score = 0;
     this.combo = 1;
     this.lives = 3;
+    this.maxLives = 3;
     this.ingotsForged = 0;
     this.level = 0;
+    this.actions = 0;
+    this.playTime = 0;
     this.highestAlloy = ALLOYS[0].name;
 
     this.temp = 480; // 0..1200 °C
@@ -120,19 +123,26 @@ class CinderforgeGame {
 
   setHeatInput(active) {
     if (this.state !== "playing") return;
-    if (active) this.audio.unlock();
+    if (active && !this.input.heat) {
+      this.audio.unlock();
+      this.actions += 1;
+    }
     this.input.heat = active;
   }
 
   setCoolInput(active) {
     if (this.state !== "playing") return;
-    if (active) this.audio.unlock();
+    if (active && !this.input.cool) {
+      this.audio.unlock();
+      this.actions += 1;
+    }
     this.input.cool = active;
   }
 
   triggerStrike() {
     if (this.state !== "playing") return;
     this.audio.unlock();
+    this.actions += 1;
     if (this.temper >= 0.8) {
       this._completeIngot(true);
     } else {
@@ -265,8 +275,13 @@ class CinderforgeGame {
       score: this.score,
       best: this.bestScore,
       alloy: this._getAlloy().name,
+      level: this.level + 1,
       combo: this.combo,
       lives: this.lives,
+      maxLives: this.maxLives,
+      temp: this.temp,
+      timer: this.playTime,
+      actions: this.actions,
     });
   }
 
@@ -311,6 +326,7 @@ class CinderforgeGame {
 
     if (this.state !== "playing") return;
 
+    this.playTime += dt;
     const alloy = this._getAlloy();
 
     // Random hearth drafts for higher alloys
@@ -405,6 +421,8 @@ class CinderforgeGame {
     } else if (this.temp >= 1200) {
       this._shatterCrucible("MELTDOWN!");
     }
+
+    this._syncHUD();
   }
 
   _tempToColor(temp) {

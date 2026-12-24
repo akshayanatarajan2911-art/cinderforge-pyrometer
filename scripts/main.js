@@ -6,11 +6,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const hud = {
     score: document.getElementById("hud-score"),
-    best: document.getElementById("hud-best"),
-    alloy: document.getElementById("hud-alloy"),
-    combo: document.getElementById("hud-combo"),
-    lives: document.getElementById("hud-lives"),
+    timer: document.getElementById("hud-timer"),
+    health: document.getElementById("hud-health"),
+    healthFill: document.getElementById("hud-health-fill"),
+    temp: document.getElementById("hud-temp"),
+    level: document.getElementById("hud-level"),
+    actions: document.getElementById("hud-actions"),
   };
+
+  function formatTime(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const m = String(Math.floor(total / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
 
   const overlays = {
     menu: document.getElementById("overlay-start"),
@@ -68,12 +77,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       btnPause.textContent = state === "paused" ? "▶" : "⏸";
     },
-    onHUDUpdate({ score, best, alloy, combo, lives }) {
+    onHUDUpdate({ score, alloy, level, lives, maxLives, temp, timer, actions }) {
+      const hpPct = Math.round((Math.max(0, lives) / Math.max(1, maxLives)) * 100);
       hud.score.textContent = score.toLocaleString();
-      hud.best.textContent = best.toLocaleString();
-      hud.alloy.textContent = alloy;
-      hud.combo.textContent = `x${combo}`;
-      hud.lives.textContent = "●".repeat(Math.max(0, lives)) + "○".repeat(Math.max(0, 3 - lives));
+      hud.timer.textContent = formatTime(timer);
+      hud.health.textContent = `${hpPct}%`;
+      hud.healthFill.style.width = `${hpPct}%`;
+      hud.temp.textContent = `${Math.round(temp)}°C`;
+      hud.temp.className = "stat-value temp-val " + (temp < 220 ? "cold" : temp > 1000 ? "danger" : "hot");
+      hud.level.textContent = `${level} · ${alloy}`;
+      hud.actions.textContent = String(actions);
     },
     onGameOver({ score, best, ingots, alloy }) {
       finalStats.score.textContent = score.toLocaleString();
